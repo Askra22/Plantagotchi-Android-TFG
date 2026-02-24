@@ -1,10 +1,8 @@
-package es.upm.miw.tamamochi.domain.model;
+package es.upm.miw.tamamochi.domain.model
 
-import android.util.Log;
+import java.util.Date
 
-import java.util.Date;
-
-public enum CharacterAge {
+enum class CharacterAge(val ageHours: Int, @JvmField val drainMultiplier: Int) {
     EGG(1, 0),
     BABY(72, 2),
     ADULT(240, 1),
@@ -12,30 +10,23 @@ public enum CharacterAge {
     DEAD(432, 0),
     NONE(0, 0);
 
-    final int ageHours;
-    final int drainMultiplier;
+    companion object {
+        @JvmStatic
+        fun getCharacterAge(birthDate: Date?): CharacterAge {
+            // Protección contra nulos: si no hay fecha, no hay edad
+            if (birthDate == null) return NONE
 
-    private CharacterAge(int ageHours, int drainMultiplier) {
-        this.ageHours = ageHours;
-        this.drainMultiplier = drainMultiplier;
-    }
+            val now = Date()
+            // Usamos la propiedad .time nativa de Kotlin
+            val ageHours = (now.time - birthDate.time).toDouble() / 3600000.0
 
-    public int getAgeHours() {
-        return ageHours;
-    }
-
-    public static CharacterAge getCharacterAge(Date birthDate) {
-        Date now = new Date();
-        double ageHours = (double) (now.getTime() - birthDate.getTime()) / 3600000;
-        for(CharacterAge characterAge : values()) {
-            if(ageHours <= characterAge.getAgeHours()) {
-                return characterAge;
+            // Recorremos los valores del enum de forma segura
+            for (characterAge in values()) {
+                if (ageHours <= characterAge.ageHours) {
+                    return characterAge
+                }
             }
+            return NONE
         }
-        return CharacterAge.NONE;
-    }
-
-    public int getDrainMultiplier() {
-        return drainMultiplier;
     }
 }

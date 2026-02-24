@@ -1,62 +1,36 @@
-package es.upm.miw.tamamochi.domain.model.pojos.measurements;
+package es.upm.miw.tamamochi.domain.model.pojos.measurements
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-public class AuthorizationBearer {
-
+class AuthorizationBearer {
     @SerializedName("token")
     @Expose
-    private String token;
+    var token: String? = null
+
     @SerializedName("refreshToken")
     @Expose
-    private String refreshToken;
+    var refreshToken: String? = null
+
     @SerializedName("scope")
     @Expose
-    private Object scope;
+    var scope: Any? = null
 
     /**
      * No args constructor for use in serialization
-     * 
+     *
      */
-    public AuthorizationBearer() {
-    }
+    constructor()
 
     /**
-     * 
+     *
      * @param scope
      * @param token
      * @param refreshToken
      */
-    public AuthorizationBearer(String token, String refreshToken, Object scope) {
-        super();
-        this.token = token;
-        this.refreshToken = refreshToken;
-        this.scope = scope;
+    constructor(token: String?, refreshToken: String?, scope: Any?) : super() {
+        this.token = token
+        this.refreshToken = refreshToken
+        this.scope = scope
     }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public String getRefreshToken() {
-        return refreshToken;
-    }
-
-    public void setRefreshToken(String refreshToken) {
-        this.refreshToken = refreshToken;
-    }
-
-    public Object getScope() {
-        return scope;
-    }
-
-    public void setScope(Object scope) {
-        this.scope = scope;
-    }
-
 }

@@ -1,28 +1,24 @@
-package es.upm.miw.tamamochi.domain.services.device;
+package es.upm.miw.tamamochi.domain.services.device
 
-import java.io.IOException;
+import okhttp3.Interceptor
+import okhttp3.Response
+import java.io.IOException
 
-import okhttp3.Interceptor;
-import okhttp3.Request;
-import okhttp3.Response;
+class TokenInterceptor(TOKEN: String?) : Interceptor {
+    private var TOKEN: String? = ""
 
-public class TokenInterceptor implements Interceptor {
-
-    private String TOKEN = "";
-
-    public TokenInterceptor(String TOKEN) {
-        this.TOKEN = TOKEN;
+    init {
+        this.TOKEN = TOKEN
     }
 
-    @Override
-    public Response intercept(Chain chain) throws IOException {
+    @Throws(IOException::class)
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val newRequest = chain.request().newBuilder()
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .header("Authorization", "Bearer " + TOKEN)
+            .build()
 
-        Request newRequest = chain.request().newBuilder()
-                .header("Accept", "application/json")
-                .header("Content-Type", "application/json")
-                .header("Authorization","Bearer "+TOKEN)
-                .build();
-
-        return chain.proceed(newRequest);
+        return chain.proceed(newRequest)
     }
 }

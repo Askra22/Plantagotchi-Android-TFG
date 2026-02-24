@@ -1,134 +1,112 @@
-package es.upm.miw.tamamochi.domain.services;
+package es.upm.miw.tamamochi.domain.services
 
-import android.Manifest;
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
-import android.os.Binder;
-import android.os.Handler;
-import android.os.IBinder;
-import android.util.Log;
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Binder
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.LifecycleService
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.model.pojos.weather.ExternalWeather
+import es.upm.miw.tamamochi.domain.services.device.IWeatherRESTAPIService
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
-import androidx.lifecycle.LifecycleService;
+class ExternalWeatherService : LifecycleService(), LocationListener {
+    private var tamamochiViewModel: TamamochiViewModel? = null
+    private val mBinder: LocalBinder = LocalBinder()
 
-import java.util.List;
+    private var handler: Handler? = null
+    private var locationManager: LocationManager? = null
+    private var currentLocation: Location? = null
 
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
-import es.upm.miw.tamamochi.domain.services.device.IWeatherRESTAPIService;
-import es.upm.miw.tamamochi.domain.model.pojos.weather.ExternalWeather;
-import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
+    private val weatherApi: IWeatherRESTAPIService by lazy {
+        val interceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        val client = OkHttpClient.Builder().addInterceptor(interceptor).build()
 
-public class ExternalWeatherService extends LifecycleService implements LocationListener {
-    static final String TAG = "MiW - ExternalWeatherService";
-    static final String API_BASE = "https://api.openweathermap.org/data/2.5/";
-    static final String API_KEY = "c52e71938484116d72f2b24d8fe540ce";
+        Retrofit.Builder()
+            .client(client)
+            .baseUrl(API_BASE)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(IWeatherRESTAPIService::class.java)
+    }
 
-    private TamamochiViewModel tamamochiViewModel;
-
-    private final ExternalWeatherService.LocalBinder mBinder = new ExternalWeatherService.LocalBinder();
-
-    private Handler handler;
-    public static final long DEFAULT_SYNC_INTERVAL = 10 * 1000;
-
-    LocationManager locationManager;
-    Location location;
-
-    private final Runnable runnableService = new Runnable() {
-        @Override
-        public void run() {
-            if (location != null) {
-                getCurrentWeatherData().enqueue(new Callback<ExternalWeather>() {
-                    @Override
-                    public void onResponse(Call<ExternalWeather> call, Response<ExternalWeather> response) {
-                        ExternalWeather ew = response.body();
-                        if (ew != null) {
-                            tamamochiViewModel.setExternalEvironment(ew);
+    private val runnableService: Runnable = object : Runnable {
+        override fun run() {
+            currentLocation?.let { loc ->
+                weatherApi.getCurrentWeather(loc.latitude, loc.longitude, API_KEY)
+                    ?.enqueue(object : Callback<ExternalWeather?> {
+                        override fun onResponse(
+                            call: Call<ExternalWeather?>,
+                            response: Response<ExternalWeather?>
+                        ) {
+                            response.body()?.let { ew ->
+                                tamamochiViewModel?.setExternalEvironment(ew)
+                            }
                         }
-                    }
 
-                    @Override
-                    public void onFailure(Call<ExternalWeather> call, Throwable t) {
-                        Log.e(TAG, " error message: " + t.getMessage());
-                    }
-                });
+                        override fun onFailure(call: Call<ExternalWeather?>, t: Throwable) {
+                            Log.e(TAG, "Error message: ${t.message}")
+                        }
+                    })
             }
-            handler.postDelayed(runnableService, DEFAULT_SYNC_INTERVAL);
-        }
-    };
-
-    public Call<ExternalWeather> getCurrentWeatherData() {
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-        httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-        OkHttpClient client = new OkHttpClient.Builder()
-                .addInterceptor(httpLoggingInterceptor)
-                .build();
-
-        Retrofit retrofit = new Retrofit.Builder()
-                .client(client)
-                .baseUrl(API_BASE)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-        IWeatherRESTAPIService iApi = retrofit.create(IWeatherRESTAPIService.class);
-        return iApi.getCurrentWeather(location.getLatitude(), location.getLongitude(), API_KEY);
-    }
-
-    @Override
-    public void onLocationChanged(@NonNull Location newLocation) {
-        this.location = newLocation;
-    }
-
-    @Override
-    public void onLocationChanged(@NonNull List<Location> locations) {
-        LocationListener.super.onLocationChanged(locations);
-    }
-
-    @Override
-    public void onFlushComplete(int requestCode) {
-        LocationListener.super.onFlushComplete(requestCode);
-    }
-
-    public class LocalBinder extends Binder {
-        public ExternalWeatherService getService() {
-            return ExternalWeatherService.this;
+            handler?.postDelayed(this, DEFAULT_SYNC_INTERVAL)
         }
     }
 
-    @Nullable
-    @Override
-    public IBinder onBind(Intent intent) {
-        super.onBind(intent);
-        return mBinder;
+    override fun onLocationChanged(newLocation: Location) {
+        this.currentLocation = newLocation
     }
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            return;
+    inner class LocalBinder : Binder() {
+        val service: ExternalWeatherService
+            get() = this@ExternalWeatherService
+    }
+
+    override fun onBind(intent: Intent): IBinder? {
+        super.onBind(intent)
+        return mBinder
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+
+        val hasFineLocation = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val hasCoarseLocation = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+        if (hasFineLocation || hasCoarseLocation) {
+            locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0.0f, this)
         }
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0.0F, this);
     }
 
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        super.onStartCommand(intent, flags, startId);
-        handler = new Handler();
-        handler.post(runnableService);
-        return Service.START_STICKY;
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        handler = Handler(Looper.getMainLooper())
+        handler?.post(runnableService)
+        return START_STICKY
+    }
+
+    companion object {
+        const val TAG: String = "MiW - ExternalWeatherService"
+        const val API_BASE: String = "https://api.openweathermap.org/data/2.5/"
+        const val API_KEY: String = "c52e71938484116d72f2b24d8fe540ce"
+        const val DEFAULT_SYNC_INTERVAL: Long = 10 * 1000L
     }
 }

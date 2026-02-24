@@ -1,180 +1,168 @@
-package es.upm.miw.tamamochi.activities;
+package es.upm.miw.tamamochi.activities
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.os.Handler;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.squareup.picasso.Picasso
+import es.upm.miw.tamamochi.R
+import es.upm.miw.tamamochi.domain.model.Character
+import es.upm.miw.tamamochi.domain.model.CharacterAge
+import es.upm.miw.tamamochi.domain.model.CharacterStatus
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
+class GameMainActivity : AppCompatActivity() {
+    private var tamamochiViewModel: TamamochiViewModel? = null
+    var character: Character? = null
+    var characterStatusList: MutableList<CharacterStatus>? = null
 
-import com.squareup.picasso.Picasso;
+    private var handler: Handler? = null
+    private var statusIndex = 0
 
-import java.util.List;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_game_main)
 
-import es.upm.miw.tamamochi.R;
-import es.upm.miw.tamamochi.domain.model.Character;
-import es.upm.miw.tamamochi.domain.model.CharacterAge;
-import es.upm.miw.tamamochi.domain.model.CharacterStatus;
-import es.upm.miw.tamamochi.domain.model.CharacterType;
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
-import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement;
-import es.upm.miw.tamamochi.domain.model.pojos.weather.ExternalWeather;
+        tamamochiViewModel = TamamochiViewModel.getInstance()
 
-public class GameMainActivity extends AppCompatActivity {
-    private TamamochiViewModel tamamochiViewModel;
-    Character character;
-    List<CharacterStatus> characterStatusList;
-
-    private Handler handler;
-    public static final long DEFAULT_SYNC_INTERVAL = 30 * 1000;
-    public static final long STATUS_SHOW_INTERVAL = 10 * 1000;
-
-    private static final String WEATHER_ICON_URL = "http://openweathermap.org/img/wn/";
-    private static final String WEATHER_ICON_FORMAT = "@2x.png";
-
-    private int statusIndex;
-
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_game_main);
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        tamamochiViewModel.getCharacter().observe(this, new Observer<Character>() {
-            @Override
-            public void onChanged(Character newCharacter) {
-                character = newCharacter;
-                initializeCharacter();
-            }
-        });
-        statusIndex = 0;
-        LinearLayout statusLayout = findViewById(R.id.statusLayout);
-        statusLayout.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showStatus();
-            }
-        });
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        tamamochiViewModel.getCharacterStatusList().observe(this, new Observer<List<CharacterStatus>>() {
-            @Override
-            public void onChanged(List<CharacterStatus> statusList) {
-                characterStatusList = statusList;
-            }
-        });
-        tamamochiViewModel.getInternalEnvironment().observe(this, new Observer<Measurement>() {
-            @Override
-            public void onChanged(Measurement environment) {
-                updateInternalEnvironmentData(environment);
-            }
-        });
-        tamamochiViewModel.getExternalEvironment().observe(this, new Observer<ExternalWeather>() {
-            @Override
-            public void onChanged(ExternalWeather externalWeather) {
-                ImageView ivWeatherIcon = findViewById(R.id.weatherIcon);
-                String weatherIcon = externalWeather.getWeather().get(0).getIcon();
-                String iconUrl = WEATHER_ICON_URL + weatherIcon + WEATHER_ICON_FORMAT;
-                Picasso.get()
-                        .load(iconUrl)
-                        .into(ivWeatherIcon);
-            }
-        });
-        handler = new Handler();
-        handler.post(runnableUpdateCharacter);
-        handler.post(runnableShowCharacterStatus);
-    }
-
-    private void updateInternalEnvironmentData(Measurement internalEnvironment) {
-        TextView tvTemperature = findViewById(R.id.tvTemperature);
-        TextView tvHumidity = findViewById(R.id.tvHumidity);
-        TextView tvLight = findViewById(R.id.tvLight);
-        TextView tvCo2 = findViewById(R.id.tvCo2);
-        String temperatureData = getString(R.string.temperature) + internalEnvironment.getTemperature().get(0).getValue() + "°C";
-        String humidityData = getString(R.string.humidity) + internalEnvironment.getHumidity().get(0).getValue() + "%";
-        String lightData = getString(R.string.light) + internalEnvironment.getTemperature().get(0).getValue() + "Lux";
-        String co2Data = getString(R.string.co2) + internalEnvironment.getTemperature().get(0).getValue() + "ppm";
-        tvTemperature.setText(temperatureData);
-        tvHumidity.setText(humidityData);
-        tvLight.setText(lightData);
-        tvCo2.setText(co2Data);
-    }
-
-    public void initializeCharacter() {
-        TextView tvCharacterName = findViewById(R.id.tvCharacterName);
-        TextView tvCharacterAge = findViewById(R.id.tvCharacterAge);
-        ImageView ivCharacter = findViewById(R.id.character);
-        TextView tvHealthPoints = findViewById(R.id.tvHealthPoints);
-
-        String ageString = character.getCharacterAgeDays() + " " + getString(R.string.txtDays);
-        tvCharacterName.setText(character.getCharacterName());
-        tvCharacterAge.setText(ageString);
-
-        CharacterAge characterAge = character.getAlive()
-                ? CharacterAge.getCharacterAge(character.getCharacterBirthDate())
-                : CharacterAge.DEAD;
-        CharacterType characterType = character.getCharacterType();
-        ivCharacter.setImageResource(characterType.getDrawableIdByAge(characterAge));
-        String healthPoints = character.getLife() + "HP";
-        tvHealthPoints.setText(healthPoints);
-    }
-
-    Runnable runnableUpdateCharacter = new Runnable() {
-        @Override
-        public void run() {
-            if(character != null) {
-                initializeCharacter();
-            }
-            handler.postDelayed(runnableUpdateCharacter, DEFAULT_SYNC_INTERVAL);
+        tamamochiViewModel?.character?.observe(this) { newCharacter ->
+            character = newCharacter
+            initializeCharacter()
         }
-    };
 
-    public void showStatus() {
-        TextView tvStatus = findViewById(R.id.tvStatus);
-        TextView tvResolution = findViewById(R.id.tvResolution);
-        TextView tvStatusPage = findViewById(R.id.tvStatusPage);
-        LinearLayout statusLayout = findViewById(R.id.statusLayout);
-        if(character != null && character.getAlive()) {
-            if(characterStatusList != null && characterStatusList.size() > 0) {
-                statusIndex = (statusIndex + 1) % characterStatusList.size();
-                CharacterStatus showStatus = characterStatusList.get(statusIndex);
-                tvStatus.setText(getString(showStatus.getIssueStringId()));
-                tvResolution.setText(getString(showStatus.getResolutionStringId()));
-                String statusPage = (statusIndex+1) + " " + getString(R.string.statusPageSeparator) + " " + characterStatusList.size();
-                tvStatusPage.setText(statusPage);
+        statusIndex = 0
+        findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
+            showStatus()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        // El cast (as?) protege contra fallos de inferencia de tipos entre Java y Kotlin
+        tamamochiViewModel?.characterStatusList?.observe(this) { statusList ->
+            characterStatusList = statusList as? MutableList<CharacterStatus>
+        }
+
+        tamamochiViewModel?.internalEnvironment?.observe(this) { environment ->
+            if (environment != null) updateInternalEnvironmentData(environment)
+        }
+
+        tamamochiViewModel?.externalEvironment?.observe(this) { externalWeather ->
+            // Usamos firstOrNull() para no crashear si la lista del tiempo viene vacía
+            externalWeather?.weather?.firstOrNull()?.icon?.let { icon ->
+                val ivWeatherIcon = findViewById<ImageView>(R.id.weatherIcon)
+                val iconUrl = "$WEATHER_ICON_URL$icon$WEATHER_ICON_FORMAT"
+                Picasso.get().load(iconUrl).into(ivWeatherIcon)
+            }
+        }
+
+        handler = Handler(Looper.getMainLooper())
+        handler?.post(runnableUpdateCharacter)
+        handler?.post(runnableShowCharacterStatus)
+    }
+
+    private fun updateInternalEnvironmentData(internalEnvironment: Measurement) {
+        val tvTemperature = findViewById<TextView>(R.id.tvTemperature)
+        val tvHumidity = findViewById<TextView>(R.id.tvHumidity)
+        val tvLight = findViewById<TextView>(R.id.tvLight)
+        val tvCo2 = findViewById<TextView>(R.id.tvCo2)
+
+        // BUG CORREGIDO: Extraemos cada valor de su propio sensor de forma segura
+        val tempVal = internalEnvironment.temperature?.firstOrNull()?.value ?: "N/A"
+        val humVal = internalEnvironment.humidity?.firstOrNull()?.value ?: "N/A"
+        val lightVal = internalEnvironment.light?.firstOrNull()?.value ?: "N/A"
+        val co2Val = internalEnvironment.co2?.firstOrNull()?.value ?: "N/A"
+
+        tvTemperature.text = "${getString(R.string.temperature)} $tempVal°C"
+        tvHumidity.text = "${getString(R.string.humidity)} $humVal%"
+        tvLight.text = "${getString(R.string.light)} $lightVal Lux"
+        tvCo2.text = "${getString(R.string.co2)} $co2Val ppm"
+    }
+
+    fun initializeCharacter() {
+        // Si el personaje es nulo, salimos de la función inmediatamente
+        val currentChar = character ?: return
+
+        val tvCharacterName = findViewById<TextView>(R.id.tvCharacterName)
+        val tvCharacterAge = findViewById<TextView>(R.id.tvCharacterAge)
+        val ivCharacter = findViewById<ImageView>(R.id.character)
+        val tvHealthPoints = findViewById<TextView>(R.id.tvHealthPoints)
+
+        val ageString = "${currentChar.characterAgeDays} ${getString(R.string.txtDays)}"
+        tvCharacterName.text = currentChar.characterName
+        tvCharacterAge.text = ageString
+
+        val characterAge = if (currentChar.alive == true) {
+            CharacterAge.getCharacterAge(currentChar.characterBirthDate)
+        } else {
+            CharacterAge.DEAD
+        }
+
+        currentChar.characterType?.getDrawableIdByAge(characterAge)?.let { drawableId ->
+            ivCharacter.setImageResource(drawableId)
+        }
+
+        tvHealthPoints.text = "${currentChar.life} HP"
+    }
+
+    fun showStatus() {
+        val tvStatus = findViewById<TextView>(R.id.tvStatus)
+        val tvResolution = findViewById<TextView>(R.id.tvResolution)
+        val tvStatusPage = findViewById<TextView>(R.id.tvStatusPage)
+        val statusLayout = findViewById<LinearLayout>(R.id.statusLayout)
+
+        val currentChar = character
+
+        if (currentChar != null && currentChar.alive == true) {
+            val statusList = characterStatusList
+            if (!statusList.isNullOrEmpty()) {
+                statusIndex = (statusIndex + 1) % statusList.size
+                val currentStatus = statusList[statusIndex]
+                tvStatus.text = getString(currentStatus.issueStringId)
+                tvResolution.text = getString(currentStatus.resolutionStringId)
+                tvStatusPage.text = "${statusIndex + 1} ${getString(R.string.statusPageSeparator)} ${statusList.size}"
             } else {
-                tvStatus.setText(getString(R.string.txtCharacterOk));
-                tvResolution.setText("");
-                tvStatusPage.setText("");
+                tvStatus.text = getString(R.string.txtCharacterOk)
+                tvResolution.text = ""
+                tvStatusPage.text = ""
             }
         } else {
-            tvStatus.setText(getString(R.string.txtCharacterDead));
-            tvResolution.setText(R.string.txtClickToRestart);
-            tvStatusPage.setText("");
-            statusLayout.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(getApplicationContext(), CharacterCreationActivity.class);
-                    startActivity(intent);
-                }
-            });
+            tvStatus.text = getString(R.string.txtCharacterDead)
+            tvResolution.setText(R.string.txtClickToRestart)
+            tvStatusPage.text = ""
+            statusLayout.setOnClickListener {
+                val intent = Intent(applicationContext, CharacterCreationActivity::class.java)
+                startActivity(intent)
+            }
         }
-
     }
 
-    Runnable runnableShowCharacterStatus = new Runnable() {
-        @Override
-        public void run() {
-            showStatus();
-            handler.postDelayed(runnableShowCharacterStatus, STATUS_SHOW_INTERVAL);
+    private val runnableUpdateCharacter: Runnable = object : Runnable {
+        override fun run() {
+            if (character != null) {
+                initializeCharacter()
+            }
+            handler?.postDelayed(this, DEFAULT_SYNC_INTERVAL)
         }
-    };
+    }
+
+    private val runnableShowCharacterStatus: Runnable = object : Runnable {
+        override fun run() {
+            showStatus()
+            handler?.postDelayed(this, STATUS_SHOW_INTERVAL)
+        }
+    }
+
+    companion object {
+        const val DEFAULT_SYNC_INTERVAL: Long = 30 * 1000L
+        const val STATUS_SHOW_INTERVAL: Long = 10 * 1000L
+        private const val WEATHER_ICON_URL = "http://openweathermap.org/img/wn/"
+        private const val WEATHER_ICON_FORMAT = "@2x.png"
+    }
 }

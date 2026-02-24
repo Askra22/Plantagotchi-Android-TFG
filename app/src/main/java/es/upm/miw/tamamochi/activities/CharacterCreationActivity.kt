@@ -1,85 +1,85 @@
-package es.upm.miw.tamamochi.activities;
+package es.upm.miw.tamamochi.activities
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
+import es.upm.miw.tamamochi.R
+import es.upm.miw.tamamochi.domain.model.Character
+import es.upm.miw.tamamochi.domain.model.CharacterType
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
+import java.util.Date
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.content.res.AppCompatResources;
-import androidx.lifecycle.ViewModelProvider;
+class CharacterCreationActivity : AppCompatActivity() {
+    private var tamamochiViewModel: TamamochiViewModel? = null
+    private var characterTypeIndex = 0
 
-import java.util.Date;
-
-import es.upm.miw.tamamochi.R;
-import es.upm.miw.tamamochi.domain.model.CharacterType;
-import es.upm.miw.tamamochi.domain.model.Character;
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
-import es.upm.miw.tamamochi.domain.repositories.CharacterRepository;
-
-public class CharacterCreationActivity extends AppCompatActivity {
-    private TamamochiViewModel tamamochiViewModel;
-    private int characterTypeIndex;
-
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_character_creation);
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        characterTypeIndex = 0;
-        setButtonListeners();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_character_creation)
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        characterTypeIndex = 0
+        setButtonListeners()
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        setCharacterInSelector(characterTypeIndex);
+    override fun onStart() {
+        super.onStart()
+        setCharacterInSelector(characterTypeIndex)
     }
 
-    private void setCharacterInSelector(int currentCharacterTypeIndex) {
-        ImageView ivCharacter  = findViewById(R.id.ivCharacter);
-        TextView tvCharacter = findViewById(R.id.tvCharacter);
-        CharacterType characterType = CharacterType.values()[currentCharacterTypeIndex];
-        ivCharacter.setImageDrawable(AppCompatResources.getDrawable(getApplicationContext(), characterType.getAdultDrawableId()));
-        tvCharacter.setText(characterType.toString());
+    private fun setCharacterInSelector(currentCharacterTypeIndex: Int) {
+        val ivCharacter = findViewById<ImageView>(R.id.ivCharacter)
+        val tvCharacter = findViewById<TextView>(R.id.tvCharacter)
+        val characterType = CharacterType.values()[currentCharacterTypeIndex]
+
+        ivCharacter.setImageDrawable(
+            AppCompatResources.getDrawable(
+                applicationContext,
+                characterType.adultDrawableId
+            )
+        )
+        tvCharacter.text = characterType.toString()
     }
 
-    private void setButtonListeners() {
-        View.OnClickListener listener = new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int id = v.getId();
+    private fun setButtonListeners() {
+        findViewById<View>(R.id.selectNextButton).setOnClickListener {
+            manageSelectionIndex(++characterTypeIndex)
+        }
 
-                if (id == R.id.selectPrevButton) {
-                    manageSelectionIndex(--characterTypeIndex);
-                } else if (id == R.id.selectNextButton) {
-                    manageSelectionIndex(++characterTypeIndex);
-                } else if (id == R.id.createButton) {
-                    createCharacter();
-                    startActivity(new Intent(CharacterCreationActivity.this, GameMainActivity.class));
-                }
-            }
-        };
+        findViewById<View>(R.id.selectPrevButton).setOnClickListener {
+            manageSelectionIndex(--characterTypeIndex)
+        }
 
-        findViewById(R.id.selectNextButton).setOnClickListener(listener);
-        findViewById(R.id.selectPrevButton).setOnClickListener(listener);
-        findViewById(R.id.createButton).setOnClickListener(listener);
+        findViewById<View>(R.id.createButton).setOnClickListener {
+            createCharacter()
+            startActivity(Intent(this, GameMainActivity::class.java))
+        }
     }
 
-    private void createCharacter() {
-        EditText etCharacter = findViewById(R.id.etCharacter);
-        Character character = new Character(CharacterType.values()[characterTypeIndex],
-                etCharacter.getText().toString(),
-                new Date());
-        Character savedCharacter = CharacterRepository.getInstance().saveCharacter(character, tamamochiViewModel.getCurrentUser().getUid());
-        tamamochiViewModel.setCharacter(savedCharacter);
+    private fun createCharacter() {
+        val user = tamamochiViewModel?.currentUser
+
+        if (user != null) {
+            val etCharacter = findViewById<EditText>(R.id.etCharacter)
+            val character = Character(
+                CharacterType.values()[characterTypeIndex],
+                etCharacter.text.toString(),
+                Date()
+            )
+            val savedCharacter = CharacterRepository.getInstance()
+                .saveCharacter(character, user.uid)
+
+            tamamochiViewModel?.setCharacter(savedCharacter)
+        }
     }
 
-    private void manageSelectionIndex(int i) {
-        characterTypeIndex = Math.floorMod(i, CharacterType.values().length);
-        setCharacterInSelector(characterTypeIndex);
+    private fun manageSelectionIndex(i: Int) {
+        characterTypeIndex = Math.floorMod(i, CharacterType.values().size)
+        setCharacterInSelector(characterTypeIndex)
     }
 }

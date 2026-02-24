@@ -1,144 +1,134 @@
-package es.upm.miw.tamamochi.domain.services;
+package es.upm.miw.tamamochi.domain.services
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
-import android.graphics.Color;
-import android.os.Binder;
-import android.os.Build;
-import android.os.IBinder;
-import android.util.Log;
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.os.Binder
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.LifecycleService
+import es.upm.miw.tamamochi.R
+import es.upm.miw.tamamochi.activities.GameMainActivity
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 
-import androidx.annotation.Nullable;
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
-import androidx.lifecycle.LifecycleService;
-import androidx.lifecycle.Observer;
+class TamamochiNotificationManager : LifecycleService() {
+    private var nm: NotificationManagerCompat? = null
+    private var nBuilder: NotificationCompat.Builder? = null
+    private var tamamochiViewModel: TamamochiViewModel? = null
+    private val mBinder: LocalBinder = LocalBinder()
 
-import java.util.List;
+    inner class LocalBinder : Binder() {
+        val service: TamamochiNotificationManager
+            get() = this@TamamochiNotificationManager
+    }
 
-import es.upm.miw.tamamochi.MainActivity;
-import es.upm.miw.tamamochi.R;
-import es.upm.miw.tamamochi.activities.GameMainActivity;
-import es.upm.miw.tamamochi.domain.model.CharacterStatus;
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
+    override fun onBind(intent: Intent): IBinder? {
+        super.onBind(intent)
+        return mBinder
+    }
 
-import android.content.pm.ServiceInfo;
+    override fun onCreate() {
+        super.onCreate()
+        setupStatusNotifications()
+    }
 
-public class TamamochiNotificationManager extends LifecycleService {
-    static final String CHANNEL_ID = "12345";
-    static final int NOTIFICATION_ID = 12345;
+    private fun setupStatusNotifications() {
+        val tapIntent = Intent(this, GameMainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(this, 0, tapIntent, PendingIntent.FLAG_IMMUTABLE)
 
-    NotificationManagerCompat nm;
-    NotificationCompat.Builder nBuilder;
+        nm = NotificationManagerCompat.from(applicationContext)
+        nBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(getString(R.string.txtNotifAssistanceNeededTitle))
+            .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
 
-    TamamochiViewModel tamamochiViewModel;
-
-    private final TamamochiNotificationManager.LocalBinder mBinder = new TamamochiNotificationManager.LocalBinder();
-
-    public class LocalBinder extends Binder {
-        public TamamochiNotificationManager getService() {
-            return TamamochiNotificationManager.this;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Status Notification Channel",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            nm?.createNotificationChannel(channel)
+            nBuilder?.setChannelId(CHANNEL_ID)
         }
     }
 
-    @Nullable
-    @Override
-    public IBinder onBind(Intent intent) {
-        super.onBind(intent);
-        return mBinder;
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        setupForegroundService()
+        setupListeners()
+        return START_STICKY
     }
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        setupStatusNotifications();
-    }
-
-    private void setupStatusNotifications() {
-        Intent tapIntent = new Intent(this, GameMainActivity.class);
-        tapIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, tapIntent, PendingIntent.FLAG_IMMUTABLE);
-        nm = NotificationManagerCompat.from(getApplicationContext());
-        nBuilder = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(getString(R.string.txtNotifAssistanceNeededTitle))
-                .setContentIntent(pendingIntent)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true);
+    private fun setupForegroundService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Status Notification Channel",
-                    NotificationManager.IMPORTANCE_DEFAULT);
-            nm.createNotificationChannel(channel);
-            nBuilder.setChannelId(CHANNEL_ID);
-        }
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        super.onStartCommand(intent, flags, startId);
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        setupForegroundService();
-        setupListeners();
-        return Service.START_STICKY;
-    }
-
-    private void setupForegroundService() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            String NOTIFICATION_CHANNEL_ID = "permanence";
-            String channelName = "Background Service";
-            NotificationChannel chan = new NotificationChannel(NOTIFICATION_CHANNEL_ID, channelName, NotificationManager.IMPORTANCE_NONE);
-            chan.setLightColor(Color.BLUE);
-            chan.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-
-            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager != null) {
-                manager.createNotificationChannel(chan);
+            val channelId = "permanence"
+            val chan = NotificationChannel(
+                channelId,
+                "Background Service",
+                NotificationManager.IMPORTANCE_NONE
+            ).apply {
+                lightColor = Color.BLUE
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             }
 
-            NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
-            Notification notification = notificationBuilder.setOngoing(true)
-                    .setContentTitle(getString(R.string.txtAppRunningInBackground))
-                    .setPriority(NotificationCompat.PRIORITY_MIN)
-                    .setCategory(Notification.CATEGORY_SERVICE)
-                    .build();
+            val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager?
+            manager?.createNotificationChannel(chan)
+
+            val notification = NotificationCompat.Builder(this, channelId)
+                .setOngoing(true)
+                .setContentTitle(getString(R.string.txtAppRunningInBackground))
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .build()
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             } else {
-                startForeground(2, notification);
+                startForeground(2, notification)
             }
         } else {
-            startForeground(1, new Notification());
+            @Suppress("DEPRECATION")
+            startForeground(1, Notification())
         }
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        Intent broadcastIntent = new Intent();
-        broadcastIntent.setAction("restartservice");
-        broadcastIntent.setClass(this, ServiceRestarter.class);
-        this.sendBroadcast(broadcastIntent);
+    override fun onDestroy() {
+        super.onDestroy()
+        val broadcastIntent = Intent(this, ServiceRestarter::class.java).apply {
+            action = "restartservice"
+        }
+        sendBroadcast(broadcastIntent)
     }
 
-    public void setupListeners() {
-        tamamochiViewModel.getCharacterStatusList().observe(this, new Observer<List<CharacterStatus>>() {
-            @Override
-            public void onChanged(List<CharacterStatus> characterStatusList) {
-                for(CharacterStatus statusItem : characterStatusList) {
-                    nBuilder.setContentText(getString(statusItem.getIssueStringId()));
-                    Notification notification = nBuilder.build();
-                    notification.flags |= Notification.FLAG_ONLY_ALERT_ONCE;
-                    nm.notify(NOTIFICATION_ID, notification);
+    private fun setupListeners() {
+        tamamochiViewModel?.characterStatusList?.observe(this) { characterStatusList ->
+            characterStatusList?.forEach { statusItem ->
+                nBuilder?.setContentText(getString(statusItem.issueStringId))
+                nBuilder?.build()?.let { notification ->
+                    notification.flags = notification.flags or Notification.FLAG_ONLY_ALERT_ONCE
+                    try {
+                        nm?.notify(NOTIFICATION_ID, notification)
+                    } catch (ignored: SecurityException) {
+                    }
                 }
             }
-        });
+        }
+    }
+
+    companion object {
+        const val CHANNEL_ID: String = "12345"
+        const val NOTIFICATION_ID: Int = 12345
     }
 }

@@ -1,168 +1,149 @@
-package es.upm.miw.tamamochi;
+package es.upm.miw.tamamochi
 
-import androidx.activity.result.ActivityResultCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
+import android.app.ActivityManager
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Button
+import androidx.activity.result.ActivityResultCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Observer
+import com.firebase.ui.auth.AuthUI
+import com.firebase.ui.auth.AuthUI.IdpConfig
+import com.firebase.ui.auth.AuthUI.IdpConfig.EmailBuilder
+import com.firebase.ui.auth.AuthUI.IdpConfig.GoogleBuilder
+import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract
+import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult
+import com.google.android.material.snackbar.Snackbar
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import es.upm.miw.tamamochi.activities.CharacterCreationActivity
+import es.upm.miw.tamamochi.activities.CharacterListActivity
+import es.upm.miw.tamamochi.activities.GameMainActivity
+import es.upm.miw.tamamochi.dialogs.OverwriteCharacterAlertDialog
+import es.upm.miw.tamamochi.domain.model.Character
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
+import es.upm.miw.tamamochi.domain.services.ExternalWeatherService
+import es.upm.miw.tamamochi.domain.services.ServiceRestarter
+import es.upm.miw.tamamochi.domain.services.TamamochiNotificationManager
+import es.upm.miw.tamamochi.domain.services.TamamochiPollingService
+import java.util.Arrays
 
-import android.app.ActivityManager;
-import android.app.AlertDialog;
-import android.content.Context;
-import android.content.Intent;
-import android.os.Bundle;
-import android.util.Log;
-import android.view.View;
-import android.widget.Button;
+class MainActivity : AppCompatActivity() {
+    private var mAuth: FirebaseAuth? = null
 
-import com.firebase.ui.auth.AuthUI;
-import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract;
-import com.firebase.ui.auth.IdpResponse;
-import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult;
-import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+    var playButton: Button? = null
+    var loginButton: Button? = null
+    var createButton: Button? = null
+    var characterListButton: Button? = null
 
-import java.util.Arrays;
-import java.util.List;
+    private var tamamochiViewModel: TamamochiViewModel? = null
+    private var characterRepository: CharacterRepository? = null
 
-import es.upm.miw.tamamochi.activities.CharacterCreationActivity;
-import es.upm.miw.tamamochi.activities.CharacterListActivity;
-import es.upm.miw.tamamochi.activities.GameMainActivity;
-import es.upm.miw.tamamochi.dialogs.OverwriteCharacterAlertDialog;
-import es.upm.miw.tamamochi.domain.model.Character;
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
-import es.upm.miw.tamamochi.domain.repositories.CharacterRepository;
-import es.upm.miw.tamamochi.domain.services.ExternalWeatherService;
-import es.upm.miw.tamamochi.domain.services.ServiceRestarter;
-import es.upm.miw.tamamochi.domain.services.TamamochiNotificationManager;
-import es.upm.miw.tamamochi.domain.services.TamamochiPollingService;
+    var signInLauncher: ActivityResultLauncher<Intent?>? = null
 
-public class MainActivity extends AppCompatActivity {
-    static final String TAG = "MiW";
-    private FirebaseAuth mAuth;
+    var playerCharacter: Character? = null
 
-    Button playButton;
-    Button loginButton;
-    Button createButton;
-    Button characterListButton;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-    private TamamochiViewModel tamamochiViewModel;
-    private CharacterRepository characterRepository;
+        instantiateLayoutItems()
 
-    ActivityResultLauncher<Intent> signInLauncher;
+        mAuth = FirebaseAuth.getInstance()
 
-    Character playerCharacter;
+        // Magia de Kotlin: Reemplazamos el callback verboso por una función Lambda limpia
+        signInLauncher = registerForActivityResult(FirebaseAuthUIActivityResultContract()) { result ->
+            if (result != null) {
+                onSignInResult(result)
+            }
+        }
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        instantiateLayoutItems();
-
-        mAuth = FirebaseAuth.getInstance();
-        signInLauncher = registerForActivityResult(
-                new FirebaseAuthUIActivityResultContract(),
-                new ActivityResultCallback<FirebaseAuthUIAuthenticationResult>() {
-                    @Override
-                    public void onActivityResult(FirebaseAuthUIAuthenticationResult result) {
-                        onSignInResult(result);
-                    }
-                }
-        );
-
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        characterRepository = CharacterRepository.getInstance();
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        characterRepository = CharacterRepository.getInstance()
     }
 
-    private void instantiateLayoutItems() {
-        playButton = findViewById(R.id.playButton);
-        loginButton = findViewById(R.id.loginButton);
-        createButton = findViewById(R.id.createButton);
-        characterListButton = findViewById(R.id.characterListButton);
+    private fun instantiateLayoutItems() {
+        playButton = findViewById<Button>(R.id.playButton)
+        loginButton = findViewById<Button>(R.id.loginButton)
+        createButton = findViewById<Button>(R.id.createButton)
+        characterListButton = findViewById<Button>(R.id.characterListButton)
     }
 
-    @Override
-    public void onStart() {
-        super.onStart();
+    public override fun onStart() {
+        super.onStart()
         // Check if user is signed in (non-null) and update UI accordingly.
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        updateUI(currentUser);
-        setButtonListeners();
-        startServices();
+        val currentUser = mAuth!!.getCurrentUser()
+        updateUI(currentUser)
+        setButtonListeners()
+        startServices()
     }
 
-    private void setButtonListeners() {
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<AuthUI.IdpConfig> providers = Arrays.asList(
-                        new AuthUI.IdpConfig.EmailBuilder().build(),
-                        new AuthUI.IdpConfig.GoogleBuilder().build());
-                // Create and launch sign-in intent
-                Intent signInIntent = AuthUI.getInstance()
-                        .createSignInIntentBuilder()
-                        .setAvailableProviders(providers)
-                        .build();
-                signInLauncher.launch(signInIntent);
-            }
-        });
-        playButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent;
-                if(playerCharacter == null) {
-                    intent = new Intent(getApplicationContext(), CharacterCreationActivity.class);
-                } else {
-                    tamamochiViewModel.setCharacter(playerCharacter);
-                    intent = new Intent(getApplicationContext(), GameMainActivity.class);
-                }
-                startActivity(intent);
-            }
-        });
-        createButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                new OverwriteCharacterAlertDialog().show(getSupportFragmentManager(), "OVERWRITE_DIALOG");
-            }
-        });
-        characterListButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getApplicationContext(), CharacterListActivity.class);
-                startActivity(intent);
-            }
-        });
-    }
-
-    public void startServices() {
-        startService(new Intent(this, ExternalWeatherService.class));
-        if (!isMyServiceRunning(TamamochiPollingService.class)) {
-            Intent pollingServiceIntent = new Intent(this, TamamochiPollingService.class);
-            startService(pollingServiceIntent);
+    private fun setButtonListeners() {
+        loginButton!!.setOnClickListener {
+            val providers = listOf(
+                EmailBuilder().build(),
+                GoogleBuilder().build()
+            )
+            val signInIntent = AuthUI.getInstance()
+                .createSignInIntentBuilder()
+                .setAvailableProviders(providers)
+                .build()
+            signInLauncher!!.launch(signInIntent)
         }
-        if (!isMyServiceRunning(TamamochiNotificationManager.class)) {
-            Intent notifServiceIntent = new Intent(this, TamamochiNotificationManager.class);
-            startService(notifServiceIntent);
+
+        playButton!!.setOnClickListener {
+            val intent = if (playerCharacter == null) {
+                Intent(applicationContext, CharacterCreationActivity::class.java)
+            } else {
+                tamamochiViewModel!!.setCharacter(playerCharacter!!)
+                Intent(applicationContext, GameMainActivity::class.java)
+            }
+            startActivity(intent)
+        }
+
+        createButton!!.setOnClickListener {
+            OverwriteCharacterAlertDialog().show(
+                supportFragmentManager,
+                "OVERWRITE_DIALOG"
+            )
+        }
+
+        characterListButton!!.setOnClickListener {
+            val intent = Intent(applicationContext, CharacterListActivity::class.java)
+            startActivity(intent)
         }
     }
 
-    @Override
-    protected void onDestroy() {
-        Intent broadcastIntent = new Intent();
-        broadcastIntent.setAction("restartservice");
-        broadcastIntent.setClass(this, ServiceRestarter.class);
-        this.sendBroadcast(broadcastIntent);
-        super.onDestroy();
+    fun startServices() {
+        startService(Intent(this, ExternalWeatherService::class.java))
+        if (!isMyServiceRunning(TamamochiPollingService::class.java)) {
+            val pollingServiceIntent = Intent(this, TamamochiPollingService::class.java)
+            startService(pollingServiceIntent)
+        }
+        if (!isMyServiceRunning(TamamochiNotificationManager::class.java)) {
+            val notifServiceIntent = Intent(this, TamamochiNotificationManager::class.java)
+            startService(notifServiceIntent)
+        }
     }
 
-    private void onSignInResult(FirebaseAuthUIAuthenticationResult result) {
-        IdpResponse response = result.getIdpResponse();
+    override fun onDestroy() {
+        val broadcastIntent = Intent()
+        broadcastIntent.setAction("restartservice")
+        broadcastIntent.setClass(this, ServiceRestarter::class.java)
+        this.sendBroadcast(broadcastIntent)
+        super.onDestroy()
+    }
+
+    private fun onSignInResult(result: FirebaseAuthUIAuthenticationResult) {
+        val response = result.getIdpResponse()
         if (result.getResultCode() == RESULT_OK) {
             // Successfully signed in
-            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-            updateUI(user);
+            val user = FirebaseAuth.getInstance().getCurrentUser()
+            updateUI(user)
             // ...
         } else {
             // Sign in failed. If response is null the user canceled the
@@ -172,39 +153,46 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private boolean isMyServiceRunning(Class<?> serviceClass) {
-        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
-            if (serviceClass.getName().equals(service.service.getClassName())) {
-                Log.i ("Service status", "Running");
-                return true;
+    private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
+        val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        for (service in manager.getRunningServices(Int.Companion.MAX_VALUE)) {
+            if (serviceClass.getName() == service.service.getClassName()) {
+                Log.i("Service status", "Running")
+                return true
             }
         }
-        Log.i ("Service status", "Not running");
-        return false;
+        Log.i("Service status", "Not running")
+        return false
     }
 
-    private void updateUI(FirebaseUser currentUser) {
-        if(currentUser != null) {
-            tamamochiViewModel.setCurrentUser(currentUser);
-            playButton.setVisibility(View.VISIBLE);
-            createButton.setVisibility(View.VISIBLE);
-            characterListButton.setVisibility(View.VISIBLE);
-            loginButton.setVisibility(View.INVISIBLE);
-            Snackbar.make(findViewById(R.id.menuConstraintView),
-                    getString(R.string.welcomeMessage) + " " + currentUser.getDisplayName() + "!",
-                    Snackbar.LENGTH_SHORT).show();
-            tamamochiViewModel.getCharacter().observe(MainActivity.this, new Observer<Character>() {
-                @Override
-                public void onChanged(Character character) {
-                    playerCharacter = character;
-                }
-            });
+    private fun updateUI(currentUser: FirebaseUser?) {
+        if (currentUser != null) {
+            tamamochiViewModel?.currentUser = currentUser
+            playButton?.visibility = View.VISIBLE
+            createButton?.visibility = View.VISIBLE
+            characterListButton?.visibility = View.VISIBLE
+            loginButton?.visibility = View.INVISIBLE
+
+            findViewById<View>(R.id.menuConstraintView)?.let { view ->
+                Snackbar.make(
+                    view,
+                    "${getString(R.string.welcomeMessage)} ${currentUser.displayName}!",
+                    Snackbar.LENGTH_SHORT
+                ).show()
+            }
+
+            tamamochiViewModel?.character?.observe(this) { character ->
+                playerCharacter = character
+            }
         } else {
-            playButton.setVisibility(View.INVISIBLE);
-            createButton.setVisibility(View.INVISIBLE);
-            characterListButton.setVisibility(View.INVISIBLE);
-            loginButton.setVisibility(View.VISIBLE);
+            playButton?.visibility = View.INVISIBLE
+            createButton?.visibility = View.INVISIBLE
+            characterListButton?.visibility = View.INVISIBLE
+            loginButton?.visibility = View.VISIBLE
         }
+    }
+
+    companion object {
+        const val TAG: String = "MiW"
     }
 }

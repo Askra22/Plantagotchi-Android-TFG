@@ -1,143 +1,132 @@
-package es.upm.miw.tamamochi.domain.repositories;
+package es.upm.miw.tamamochi.domain.repositories
 
-import android.util.Log;
+import androidx.lifecycle.MutableLiveData
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
+import es.upm.miw.tamamochi.domain.model.Character
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.MutableLiveData;
+class CharacterRepository private constructor() {
+    private val mFirebaseDatabase: FirebaseDatabase?
+    private val mCharacterDatabaseReference: DatabaseReference
 
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.Query;
-import com.google.firebase.database.ValueEventListener;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import es.upm.miw.tamamochi.domain.model.Character;
-import es.upm.miw.tamamochi.domain.model.CharacterAge;
-
-public class CharacterRepository {
-    private FirebaseDatabase mFirebaseDatabase;
-    private DatabaseReference mCharacterDatabaseReference;
-
-    private static final CharacterRepository INSTANCE = new CharacterRepository();
-
-    private CharacterRepository() {
-        mFirebaseDatabase = FirebaseDatabase.getInstance();
-        mCharacterDatabaseReference = mFirebaseDatabase.getReference().child("characters");
+    init {
+        mFirebaseDatabase = FirebaseDatabase.getInstance()
+        mCharacterDatabaseReference = mFirebaseDatabase.getReference().child("characters")
     }
 
-    public static CharacterRepository getInstance() {
-        return INSTANCE;
-    }
-
-    public Character saveCharacter(Character character, String uid) {
-        String characterId = character.getCharacterId();
-        if(characterId == null) {
+    fun saveCharacter(character: Character, uid: String): Character {
+        var characterId = character.characterId
+        if (characterId == null) {
             characterId = mCharacterDatabaseReference
-                    .child(uid)
-                    .push()
-                    .getKey();
+                .child(uid)
+                .push()
+                .getKey()
         }
-        assert characterId != null;
-        character.setCharacterId(characterId);
+        checkNotNull(characterId)
+        character.characterId = characterId
         mCharacterDatabaseReference
-                .child(uid)
-                .child(characterId)
-                .setValue(character);
-        return character;
+            .child(uid)
+            .child(characterId)
+            .setValue(character)
+        return character
     }
 
-    public MutableLiveData<List<Character>> findByUid(String uid) {
-        MutableLiveData<List<Character>> characterList = new MutableLiveData<>();
-        mCharacterDatabaseReference.child(uid).addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                List<Character> dbCharacters = new ArrayList<>();
-                for(DataSnapshot dataSnapshotItem : dataSnapshot.getChildren()) {
-                    dbCharacters.add(dataSnapshotItem.getValue(Character.class));
+    fun findByUid(uid: String): MutableLiveData<MutableList<Character?>?> {
+        val characterList = MutableLiveData<MutableList<Character?>?>()
+        mCharacterDatabaseReference.child(uid).addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(dataSnapshot: DataSnapshot) {
+                val dbCharacters: MutableList<Character?> = ArrayList<Character?>()
+                for (dataSnapshotItem in dataSnapshot.getChildren()) {
+                    dbCharacters.add(dataSnapshotItem.getValue<Character?>(Character::class.java))
                 }
-                characterList.setValue(dbCharacters);
+                characterList.setValue(dbCharacters)
             }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-
+            override fun onCancelled(databaseError: DatabaseError) {
             }
-        });
-        return characterList;
+        })
+        return characterList
     }
 
-    public MutableLiveData<Character> findByUidAndCharacterId(String uid, String characterId) {
-        MutableLiveData<Character> character = new MutableLiveData<>();
+    fun findByUidAndCharacterId(uid: String, characterId: String?): MutableLiveData<Character?> {
+        val character = MutableLiveData<Character?>()
         mCharacterDatabaseReference
-                .child(uid)
-                .equalTo(characterId, "characterId")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                        Character dbCharacter = dataSnapshot.getValue(Character.class);
-                        character.setValue(dbCharacter);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError databaseError) {
-
-                    }
-                });
-        return character;
-    }
-
-    public MutableLiveData<Character> findByUidAndAlive(String uid, boolean alive) {
-        MutableLiveData<Character> character = new MutableLiveData<>();
-        mCharacterDatabaseReference
-                .child(uid)
-                .orderByChild("alive")
-                .equalTo(alive)
-                .addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                Character dbCharacter = null;
-                for(DataSnapshot childSnapshot : dataSnapshot.getChildren()) {
-                    dbCharacter = childSnapshot.getValue(Character.class);
+            .child(uid)
+            .equalTo(characterId, "characterId")
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(dataSnapshot: DataSnapshot) {
+                    val dbCharacter = dataSnapshot.getValue<Character?>(Character::class.java)
+                    character.setValue(dbCharacter)
                 }
-                character.setValue(dbCharacter);
-            }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-
-            }
-        });
-        return character;
+                override fun onCancelled(databaseError: DatabaseError) {
+                }
+            })
+        return character
     }
 
-    public MutableLiveData<Character> findLatestCharacterByUid(String uid) {
-        MutableLiveData<Character> character = new MutableLiveData<>();
+    fun findByUidAndAlive(uid: String, alive: Boolean): MutableLiveData<Character?> {
+        val character = MutableLiveData<Character?>()
         mCharacterDatabaseReference
-                .child(uid)
-                .orderByChild("characterBirthDate")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                        Character latestCharacter = null;
-                        for(DataSnapshot childSnapshot : dataSnapshot.getChildren()) {
-                            Character dbCharacter = childSnapshot.getValue(Character.class);
-                            assert dbCharacter != null;
-                            if(latestCharacter == null || dbCharacter.getCharacterBirthDate().after(latestCharacter.getCharacterBirthDate())) {
-                                latestCharacter = dbCharacter;
+            .child(uid)
+            .orderByChild("alive")
+            .equalTo(alive)
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(dataSnapshot: DataSnapshot) {
+                    var dbCharacter: Character? = null
+                    for (childSnapshot in dataSnapshot.getChildren()) {
+                        dbCharacter = childSnapshot.getValue<Character?>(Character::class.java)
+                    }
+                    character.setValue(dbCharacter)
+                }
+
+                override fun onCancelled(databaseError: DatabaseError) {
+                }
+            })
+        return character
+    }
+
+    fun findLatestCharacterByUid(uid: String): MutableLiveData<Character?> {
+        val character = MutableLiveData<Character?>()
+        mCharacterDatabaseReference
+            .child(uid)
+            .orderByChild("characterBirthDate")
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(dataSnapshot: DataSnapshot) {
+                    var latestCharacter: Character? = null
+                    for (childSnapshot in dataSnapshot.children) {
+                        val dbCharacter = childSnapshot.getValue(Character::class.java)
+
+                        if (dbCharacter != null) {
+                            val dbDate = dbCharacter.characterBirthDate
+                            val latestDate = latestCharacter?.characterBirthDate
+
+                            if (latestCharacter == null || (dbDate != null && latestDate != null && dbDate.after(latestDate))) {
+                                latestCharacter = dbCharacter
                             }
                         }
-                        character.setValue(latestCharacter);
                     }
+                    character.setValue(latestCharacter)
+                }
 
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError databaseError) {
+                override fun onCancelled(databaseError: DatabaseError) {
+                }
+            })
+        return character
+    }
 
-                    }
-                });
-        return character;
+    companion object {
+        private var _instance: CharacterRepository? = null
+
+        @JvmStatic
+        fun getInstance(): CharacterRepository {
+            if (_instance == null) {
+                _instance = CharacterRepository()
+            }
+            return _instance!!
+        }
     }
 }

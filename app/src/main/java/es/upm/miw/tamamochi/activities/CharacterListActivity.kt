@@ -1,44 +1,45 @@
-package es.upm.miw.tamamochi.activities;
+package es.upm.miw.tamamochi.activities
 
-import android.os.Bundle;
-import android.widget.ListView;
+import android.os.Bundle
+import android.widget.ListView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Observer
+import com.google.firebase.auth.FirebaseUser
+import es.upm.miw.tamamochi.R
+import es.upm.miw.tamamochi.domain.model.Character
+import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
+import es.upm.miw.tamamochi.view.CharacterListViewAdapter
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.Observer;
+class CharacterListActivity : AppCompatActivity() {
+    var characterRepository: CharacterRepository? = null
+    var tamamochiViewModel: TamamochiViewModel? = null
 
-import com.google.firebase.auth.FirebaseUser;
-
-import java.util.List;
-
-import es.upm.miw.tamamochi.R;
-import es.upm.miw.tamamochi.domain.model.Character;
-import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
-import es.upm.miw.tamamochi.domain.repositories.CharacterRepository;
-import es.upm.miw.tamamochi.view.CharacterListViewAdapter;
-
-public class CharacterListActivity extends AppCompatActivity {
-    CharacterRepository characterRepository;
-    TamamochiViewModel tamamochiViewModel;
-
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_character_list);
-        tamamochiViewModel = TamamochiViewModel.getInstance();
-        characterRepository = CharacterRepository.getInstance();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_character_list)
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        characterRepository = CharacterRepository.getInstance()
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        FirebaseUser currentUser = tamamochiViewModel.getCurrentUser();
-        characterRepository.findByUid(currentUser.getUid()).observe(this, new Observer<List<Character>>() {
-            @Override
-            public void onChanged(List<Character> characters) {
-                ListView lvCharacters = findViewById(R.id.lvCharacters);
-                lvCharacters.setAdapter(new CharacterListViewAdapter(getApplicationContext(), characters));
+    override fun onStart() {
+        super.onStart()
+
+        // 1. Usamos Safe Calls (?.) en lugar de forzar desempaquetados (!!)
+        val currentUser: FirebaseUser? = tamamochiViewModel?.currentUser
+
+        if (currentUser != null) {
+            // 2. Kotlin nos permite usar property access (currentUser.uid en vez de getUid())
+            // 3. Reemplazamos el 'object : Observer' verboso por una función Lambda limpia
+            characterRepository?.findByUid(currentUser.uid)?.observe(this) { characters ->
+                val lvCharacters = findViewById<ListView>(R.id.lvCharacters)
+
+                // 4. Property access para el adaptador
+                lvCharacters.adapter = CharacterListViewAdapter(
+                    applicationContext,
+                    characters as MutableList<Character>?
+                )
             }
-        });
+        }
     }
 }

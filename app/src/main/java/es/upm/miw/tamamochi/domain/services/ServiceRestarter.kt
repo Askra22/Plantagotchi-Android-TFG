@@ -1,21 +1,25 @@
-package es.upm.miw.tamamochi.domain.services;
+package es.upm.miw.tamamochi.domain.services
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.os.Build;
-import android.util.Log;
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.util.Log
 
-public class ServiceRestarter extends BroadcastReceiver {
-    @Override
-    public void onReceive(Context context, Intent intent) {
-        Log.i("Broadcast Listened", "Service tried to stop");
+class ServiceRestarter : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        Log.i("Broadcast Listened", "Service tried to stop")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(new Intent(context, TamamochiPollingService.class));
-            context.startForegroundService(new Intent(context, TamamochiNotificationManager.class));
+            context.startForegroundService(Intent(context, TamamochiPollingService::class.java))
+            context.startForegroundService(
+                Intent(
+                    context,
+                    TamamochiNotificationManager::class.java
+                )
+            )
         } else {
-            context.startService(new Intent(context, TamamochiPollingService.class));
-            context.startService(new Intent(context, TamamochiNotificationManager.class));
+            context.startService(Intent(context, TamamochiPollingService::class.java))
+            context.startService(Intent(context, TamamochiNotificationManager::class.java))
         }
     }
 }

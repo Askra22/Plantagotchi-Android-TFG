@@ -1,56 +1,37 @@
-package es.upm.miw.tamamochi.domain.model.pojos.measurements;
+package es.upm.miw.tamamochi.domain.model.pojos.measurements
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-public class Humidity {
-
+class Humidity {
     @SerializedName("ts")
     @Expose
-    private Long ts;
+    var ts: Long? = null
+
     @SerializedName("value")
     @Expose
-    private String value;
+    var value: String? = null
 
     /**
      * No args constructor for use in serialization
-     * 
+     *
      */
-    public Humidity() {
-    }
+    constructor()
 
     /**
-     * 
+     *
      * @param value
      * @param ts
      */
-    public Humidity(Long ts, String value) {
-        super();
-        this.ts = ts;
-        this.value = value;
+    constructor(ts: Long?, value: String?) : super() {
+        this.ts = ts
+        this.value = value
     }
 
-    public Long getTs() {
-        return ts;
-    }
-
-    public void setTs(Long ts) {
-        this.ts = ts;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
-    public void setValue(String value) {
-        this.value = value;
-    }
-
-    @Override
-    public String toString() {
+    override fun toString(): String {
         return "Humidity{" +
                 "ts=" + ts +
                 ", value='" + value + '\'' +
-                '}';
+                '}'
     }
 }

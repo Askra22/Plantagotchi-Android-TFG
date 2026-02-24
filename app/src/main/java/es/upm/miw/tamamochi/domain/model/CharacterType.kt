@@ -1,64 +1,38 @@
-package es.upm.miw.tamamochi.domain.model;
+package es.upm.miw.tamamochi.domain.model
 
-import es.upm.miw.tamamochi.R;
+import es.upm.miw.tamamochi.R
 
-public enum CharacterType {
-    AXOLITTLE(R.drawable.axolittle_egg,R.drawable.axolittle_baby, R.drawable.axolittle_default,R.drawable.axolittle_old, R.drawable.axolittle_dead),
-    GECKY(R.drawable.gecky_egg,R.drawable.gecky_baby,R.drawable.gecky,R.drawable.gecky_old, R.drawable.gecky_dead);
+enum class CharacterType(
+    val eggDrawableId: Int,
+    val babyDrawableId: Int,
+    @JvmField val adultDrawableId: Int,
+    val oldDrawableId: Int,
+    val deadDrawableId: Int
+) {
+    AXOLITTLE(
+        R.drawable.axolittle_egg,
+        R.drawable.axolittle_baby,
+        R.drawable.axolittle_default,
+        R.drawable.axolittle_old,
+        R.drawable.axolittle_dead
+    ),
+    GECKY(
+        R.drawable.gecky_egg,
+        R.drawable.gecky_baby,
+        R.drawable.gecky,
+        R.drawable.gecky_old,
+        R.drawable.gecky_dead
+    );
 
-    final int eggDrawableId;
-    final int babyDrawableId;
-    final int adultDrawableId;
-    final int oldDrawableId;
-    final int deadDrawableId;
-
-    private CharacterType(int eggDrawableId, int babyDrawableId, int adultDrawableId, int oldDrawableId, int deadDrawableId) {
-        this.eggDrawableId = eggDrawableId;
-        this.babyDrawableId = babyDrawableId;
-        this.adultDrawableId = adultDrawableId;
-        this.oldDrawableId = oldDrawableId;
-        this.deadDrawableId = deadDrawableId;
-    }
-
-    public int getEggDrawableId() {
-        return eggDrawableId;
-    }
-
-    public int getBabyDrawableId() {
-        return babyDrawableId;
-    }
-
-    public int getAdultDrawableId() {
-        return adultDrawableId;
-    }
-
-    public int getOldDrawableId() {
-        return oldDrawableId;
-    }
-
-    public int getDeadDrawableId() {
-        return deadDrawableId;
-    }
-
-    public int getDrawableIdByAge(CharacterAge characterAge) {
-        int characterDrawableId;
-        switch (characterAge) {
-            case EGG:
-                characterDrawableId = this.getEggDrawableId();
-                break;
-            case BABY:
-                characterDrawableId = this.getBabyDrawableId();
-                break;
-            case ADULT:
-                characterDrawableId = this.getAdultDrawableId();
-                break;
-            case OLD:
-                characterDrawableId = this.getOldDrawableId();
-                break;
-            default:
-                characterDrawableId = this.getDeadDrawableId();
-                break;
+    fun getDrawableIdByAge(characterAge: CharacterAge): Int {
+        val characterDrawableId: Int
+        when (characterAge) {
+            CharacterAge.EGG -> characterDrawableId = this.eggDrawableId
+            CharacterAge.BABY -> characterDrawableId = this.babyDrawableId
+            CharacterAge.ADULT -> characterDrawableId = this.adultDrawableId
+            CharacterAge.OLD -> characterDrawableId = this.oldDrawableId
+            else -> characterDrawableId = this.deadDrawableId
         }
-        return characterDrawableId;
+        return characterDrawableId
     }
 }

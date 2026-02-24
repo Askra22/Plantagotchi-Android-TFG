@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Always include this permission -->
+
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
+        android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -17,12 +20,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Tamamochi"
         tools:targetApi="31">
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
@@ -30,21 +33,29 @@
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
+
         <activity android:name=".activities.CharacterCreationActivity" />
         <activity android:name=".activities.GameMainActivity" />
         <activity android:name=".activities.CharacterListActivity" />
+
         <service
             android:name=".domain.services.TamamochiPollingService"
+            android:foregroundServiceType="dataSync"
             android:label="Telemetry Polling Service" >
         </service>
+
         <service
             android:name=".domain.services.TamamochiNotificationManager"
+            android:foregroundServiceType="dataSync"
             android:label="Tamamochi Notification Manager" >
         </service>
+
         <service
             android:name=".domain.services.ExternalWeatherService"
+            android:foregroundServiceType="dataSync"
             android:label="External Weather Service" >
         </service>
+
         <receiver
             android:name=".domain.services.ServiceRestarter"
             android:enabled="true"

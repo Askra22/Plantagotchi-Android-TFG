@@ -37,6 +37,8 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
+import android.content.pm.ServiceInfo;
+
 public class TamamochiPollingService extends LifecycleService {
     static final String TAG = "MiW - MeasurementService";
 
@@ -46,8 +48,8 @@ public class TamamochiPollingService extends LifecycleService {
 
     private final LocalBinder mBinder = new LocalBinder();
 
-    private static final String API_LOGIN_POST = "https://thingsboard.cloud/api/auth/"; // Base url to obtain token
-    private static final String API_BASE_GET = "https://thingsboard.cloud:443/api/plugins/telemetry/DEVICE/"; // Base url to obtain data
+    private static final String API_LOGIN_POST = "http://10.0.2.2:8000/api/auth/";
+    private static final String API_BASE_GET = "http://10.0.2.2:8000/api/plugins/telemetry/DEVICE/";
     private static final String BEARER_TOKEN = "Bearer ";
     private static final String DEVICE_ID = "cf87adf0-dc76-11ec-b1ed-e5d3f0ce866e";
     private static final String USER_THB = "studentupm2022@gmail.com";
@@ -156,6 +158,7 @@ public class TamamochiPollingService extends LifecycleService {
         super.onCreate();
         getToken();
         tamamochiViewModel = TamamochiViewModel.getInstance();
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             String NOTIFICATION_CHANNEL_ID = "permanence";
             String channelName = "Background Service";
@@ -164,8 +167,9 @@ public class TamamochiPollingService extends LifecycleService {
             chan.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
 
             NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            assert manager != null;
-            manager.createNotificationChannel(chan);
+            if (manager != null) {
+                manager.createNotificationChannel(chan);
+            }
 
             NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
             Notification notification = notificationBuilder.setOngoing(true)
@@ -173,10 +177,16 @@ public class TamamochiPollingService extends LifecycleService {
                     .setPriority(NotificationCompat.PRIORITY_MIN)
                     .setCategory(Notification.CATEGORY_SERVICE)
                     .build();
-            startForeground(2, notification);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            } else {
+                startForeground(2, notification);
+            }
         } else {
             startForeground(1, new Notification());
         }
+
         tamamochiViewModel.getCharacter().observe(this, new Observer<Character>() {
             @Override
             public void onChanged(Character observerCharacter) {

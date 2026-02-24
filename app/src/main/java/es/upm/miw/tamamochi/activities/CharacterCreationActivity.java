@@ -51,22 +51,19 @@ public class CharacterCreationActivity extends AppCompatActivity {
         View.OnClickListener listener = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                switch (v.getId()) {
-                    case R.id.selectPrevButton:
-                        manageSelectionIndex(--characterTypeIndex);
-                        break;
-                    case R.id.selectNextButton:
-                        manageSelectionIndex(++characterTypeIndex);
-                        break;
-                    case R.id.createButton:
-                        createCharacter();
-                        startActivity(new Intent(CharacterCreationActivity.this, GameMainActivity.class));
-                        break;
-                    default:
-                        break;
+                int id = v.getId();
+
+                if (id == R.id.selectPrevButton) {
+                    manageSelectionIndex(--characterTypeIndex);
+                } else if (id == R.id.selectNextButton) {
+                    manageSelectionIndex(++characterTypeIndex);
+                } else if (id == R.id.createButton) {
+                    createCharacter();
+                    startActivity(new Intent(CharacterCreationActivity.this, GameMainActivity.class));
                 }
             }
         };
+
         findViewById(R.id.selectNextButton).setOnClickListener(listener);
         findViewById(R.id.selectPrevButton).setOnClickListener(listener);
         findViewById(R.id.createButton).setOnClickListener(listener);

@@ -27,6 +27,8 @@ import es.upm.miw.tamamochi.activities.GameMainActivity;
 import es.upm.miw.tamamochi.domain.model.CharacterStatus;
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel;
 
+import android.content.pm.ServiceInfo;
+
 public class TamamochiNotificationManager extends LifecycleService {
     static final String CHANNEL_ID = "12345";
     static final int NOTIFICATION_ID = 12345;
@@ -96,8 +98,9 @@ public class TamamochiNotificationManager extends LifecycleService {
             chan.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
 
             NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            assert manager != null;
-            manager.createNotificationChannel(chan);
+            if (manager != null) {
+                manager.createNotificationChannel(chan);
+            }
 
             NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
             Notification notification = notificationBuilder.setOngoing(true)
@@ -105,7 +108,12 @@ public class TamamochiNotificationManager extends LifecycleService {
                     .setPriority(NotificationCompat.PRIORITY_MIN)
                     .setCategory(Notification.CATEGORY_SERVICE)
                     .build();
-            startForeground(2, notification);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            } else {
+                startForeground(2, notification);
+            }
         } else {
             startForeground(1, new Notification());
         }

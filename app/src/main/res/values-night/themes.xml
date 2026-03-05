@@ -10,8 +10,11 @@
         <item name="colorSecondaryVariant">@color/teal_200</item>
         <item name="colorOnSecondary">@color/black</item>
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <item name="android:statusBarColor">@color/purple_500</item>
         <!-- Customize your theme here. -->
         <item name="android:windowBackground">@drawable/menu_background</item>
+    </style>
+    <style name="BottomNavActiveText" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

@@ -1,13 +1,16 @@
 package es.upm.miw.tamamochi.activities
 
-import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.squareup.picasso.Picasso
 import es.upm.miw.tamamochi.R
 import es.upm.miw.tamamochi.domain.model.Character
@@ -16,87 +19,127 @@ import es.upm.miw.tamamochi.domain.model.CharacterStatus
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement
 
-class GameMainActivity : AppCompatActivity() {
+class GameMainActivity : Fragment() {
     private var tamamochiViewModel: TamamochiViewModel? = null
     var character: Character? = null
     var characterStatusList: MutableList<CharacterStatus>? = null
 
     private var handler: Handler? = null
     private var statusIndex = 0
+    private var viewRoot: View? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_game_main)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        viewRoot = inflater.inflate(R.layout.activity_game_main, container, false)
+        return viewRoot
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         tamamochiViewModel = TamamochiViewModel.getInstance()
 
-        tamamochiViewModel?.character?.observe(this) { newCharacter ->
+        // El estado de carga inicial por defecto
+        view.findViewById<TextView>(R.id.tvCharacterName).text = "Sincronizando..."
+        view.findViewById<TextView>(R.id.tvStatus).text = "Buscando cultivo en el armario..."
+        view.findViewById<TextView>(R.id.tvResolution).visibility = View.GONE
+
+        // Observador limpio y único
+        tamamochiViewModel?.character?.observe(viewLifecycleOwner) { newCharacter ->
             character = newCharacter
-            initializeCharacter()
+            if (newCharacter != null) {
+                initializeCharacter(view)
+            } else {
+                // Si la BD confirma que es nulo, significa que no hay cultivos activos
+                view.findViewById<TextView>(R.id.tvCharacterName).text = "Sin Cultivo Activo"
+                view.findViewById<TextView>(R.id.tvCharacterAge).text = "0 DÍAS"
+                view.findViewById<TextView>(R.id.tvStatus).text = "No se ha detectado ningún cultivo activo."
+                view.findViewById<TextView>(R.id.tvResolution).visibility = View.VISIBLE
+                view.findViewById<TextView>(R.id.tvResolution).text = "Ir a Crear Cultivo"
+                updateRPGHearts(view, 0)
+
+                view.findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
+                    findNavController().navigate(R.id.characterCreationFragment)
+                }
+            }
         }
 
         statusIndex = 0
-        findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
-            showStatus()
+        view.findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
+            if (character?.alive == true) showStatus(view)
         }
+
+        val drawerLayout = view.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.drawerLayout)
+        val btnMenuSensores = view.findViewById<ImageView>(R.id.btnMenuSensores)
+        btnMenuSensores.setOnClickListener {
+            drawerLayout.openDrawer(androidx.core.view.GravityCompat.END)
+        }
+
+        setupObservers(view)
+        startLoops(view)
     }
 
-    override fun onStart() {
-        super.onStart()
-
-        // El cast (as?) protege contra fallos de inferencia de tipos entre Java y Kotlin
-        tamamochiViewModel?.characterStatusList?.observe(this) { statusList ->
+    private fun setupObservers(view: View) {
+        tamamochiViewModel?.characterStatusList?.observe(viewLifecycleOwner) { statusList ->
             characterStatusList = statusList as? MutableList<CharacterStatus>
         }
 
-        tamamochiViewModel?.internalEnvironment?.observe(this) { environment ->
-            if (environment != null) updateInternalEnvironmentData(environment)
+        tamamochiViewModel?.internalEnvironment?.observe(viewLifecycleOwner) { environment ->
+            if (environment != null) updateInternalEnvironmentData(view, environment)
         }
 
-        tamamochiViewModel?.externalEvironment?.observe(this) { externalWeather ->
-            // Usamos firstOrNull() para no crashear si la lista del tiempo viene vacía
+        tamamochiViewModel?.externalEvironment?.observe(viewLifecycleOwner) { externalWeather ->
             externalWeather?.weather?.firstOrNull()?.icon?.let { icon ->
-                val ivWeatherIcon = findViewById<ImageView>(R.id.weatherIcon)
+                val ivWeatherIcon = view.findViewById<ImageView>(R.id.weatherIcon)
                 val iconUrl = "$WEATHER_ICON_URL$icon$WEATHER_ICON_FORMAT"
                 Picasso.get().load(iconUrl).into(ivWeatherIcon)
             }
         }
+    }
 
+    private fun startLoops(view: View) {
         handler = Handler(Looper.getMainLooper())
+
+        val runnableUpdateCharacter = object : Runnable {
+            override fun run() {
+                if (character != null) initializeCharacter(view)
+                handler?.postDelayed(this, DEFAULT_SYNC_INTERVAL)
+            }
+        }
+
+        val runnableShowCharacterStatus = object : Runnable {
+            override fun run() {
+                if (character?.alive == true) showStatus(view)
+                handler?.postDelayed(this, STATUS_SHOW_INTERVAL)
+            }
+        }
+
         handler?.post(runnableUpdateCharacter)
         handler?.post(runnableShowCharacterStatus)
     }
 
-    private fun updateInternalEnvironmentData(internalEnvironment: Measurement) {
-        val tvTemperature = findViewById<TextView>(R.id.tvTemperature)
-        val tvHumidity = findViewById<TextView>(R.id.tvHumidity)
-        val tvLight = findViewById<TextView>(R.id.tvLight)
-        val tvCo2 = findViewById<TextView>(R.id.tvCo2)
-
-        // BUG CORREGIDO: Extraemos cada valor de su propio sensor de forma segura
+    private fun updateInternalEnvironmentData(view: View, internalEnvironment: Measurement) {
         val tempVal = internalEnvironment.temperature?.firstOrNull()?.value ?: "N/A"
         val humVal = internalEnvironment.humidity?.firstOrNull()?.value ?: "N/A"
         val lightVal = internalEnvironment.light?.firstOrNull()?.value ?: "N/A"
         val co2Val = internalEnvironment.co2?.firstOrNull()?.value ?: "N/A"
 
-        tvTemperature.text = "${getString(R.string.temperature)} $tempVal°C"
-        tvHumidity.text = "${getString(R.string.humidity)} $humVal%"
-        tvLight.text = "${getString(R.string.light)} $lightVal Lux"
-        tvCo2.text = "${getString(R.string.co2)} $co2Val ppm"
+        view.findViewById<TextView>(R.id.tvTemperature).text = "${getString(R.string.temperature)} $tempVal°C"
+        view.findViewById<TextView>(R.id.tvHumidity).text = "${getString(R.string.humidity)} $humVal%"
+        view.findViewById<TextView>(R.id.tvLight).text = "${getString(R.string.light)} $lightVal Lux"
+        view.findViewById<TextView>(R.id.tvCo2).text = "${getString(R.string.co2)} $co2Val ppm"
+
+        view.findViewById<TextView>(R.id.tvPh).text = "pH: 6.2 (Óptimo)"
+        view.findViewById<TextView>(R.id.tvNpk).text = "NPK: 12-4-8 (Estable)"
     }
 
-    fun initializeCharacter() {
-        // Si el personaje es nulo, salimos de la función inmediatamente
+    fun initializeCharacter(view: View) {
         val currentChar = character ?: return
 
-        val tvCharacterName = findViewById<TextView>(R.id.tvCharacterName)
-        val tvCharacterAge = findViewById<TextView>(R.id.tvCharacterAge)
-        val ivCharacter = findViewById<ImageView>(R.id.character)
-        val tvHealthPoints = findViewById<TextView>(R.id.tvHealthPoints)
-
-        val ageString = "${currentChar.characterAgeDays} ${getString(R.string.txtDays)}"
-        tvCharacterName.text = currentChar.characterName
-        tvCharacterAge.text = ageString
+        view.findViewById<TextView>(R.id.tvCharacterName).text = currentChar.characterName
+        view.findViewById<TextView>(R.id.tvCharacterAge).text = "${currentChar.characterAgeDays} ${getString(R.string.txtDays)}"
 
         val characterAge = if (currentChar.alive == true) {
             CharacterAge.getCharacterAge(currentChar.characterBirthDate)
@@ -105,18 +148,35 @@ class GameMainActivity : AppCompatActivity() {
         }
 
         currentChar.characterType?.getDrawableIdByAge(characterAge)?.let { drawableId ->
-            ivCharacter.setImageResource(drawableId)
+            view.findViewById<ImageView>(R.id.character).setImageResource(drawableId)
         }
 
-        tvHealthPoints.text = "${currentChar.life} HP"
+        updateRPGHearts(view, currentChar.life ?: 0)
     }
 
-    fun showStatus() {
-        val tvStatus = findViewById<TextView>(R.id.tvStatus)
-        val tvResolution = findViewById<TextView>(R.id.tvResolution)
-        val tvStatusPage = findViewById<TextView>(R.id.tvStatusPage)
-        val statusLayout = findViewById<LinearLayout>(R.id.statusLayout)
+    private fun updateRPGHearts(view: View, life: Int) {
+        val hearts = listOf(
+            view.findViewById<ImageView>(R.id.heart1),
+            view.findViewById<ImageView>(R.id.heart2),
+            view.findViewById<ImageView>(R.id.heart3),
+            view.findViewById<ImageView>(R.id.heart4),
+            view.findViewById<ImageView>(R.id.heart5)
+        )
 
+        val activeHearts = (life / 20).coerceIn(0, 5)
+
+        for (i in hearts.indices) {
+            if (i < activeHearts) {
+                hearts[i].alpha = 1.0f
+            } else {
+                hearts[i].alpha = 0.3f
+            }
+        }
+    }
+
+    fun showStatus(view: View) {
+        val tvStatus = view.findViewById<TextView>(R.id.tvStatus)
+        val tvResolution = view.findViewById<TextView>(R.id.tvResolution)
         val currentChar = character
 
         if (currentChar != null && currentChar.alive == true) {
@@ -124,39 +184,21 @@ class GameMainActivity : AppCompatActivity() {
             if (!statusList.isNullOrEmpty()) {
                 statusIndex = (statusIndex + 1) % statusList.size
                 val currentStatus = statusList[statusIndex]
-                tvStatus.text = getString(currentStatus.issueStringId)
-                tvResolution.text = getString(currentStatus.resolutionStringId)
-                tvStatusPage.text = "${statusIndex + 1} ${getString(R.string.statusPageSeparator)} ${statusList.size}"
+
+                tvStatus.text = "⚠️ Detecto una anomalía: ${getString(currentStatus.issueStringId)}"
+                tvResolution.visibility = View.VISIBLE
+                tvResolution.text = "Acción Recomendada: ${getString(currentStatus.resolutionStringId)}"
             } else {
-                tvStatus.text = getString(R.string.txtCharacterOk)
-                tvResolution.text = ""
-                tvStatusPage.text = ""
-            }
-        } else {
-            tvStatus.text = getString(R.string.txtCharacterDead)
-            tvResolution.setText(R.string.txtClickToRestart)
-            tvStatusPage.text = ""
-            statusLayout.setOnClickListener {
-                val intent = Intent(applicationContext, CharacterCreationActivity::class.java)
-                startActivity(intent)
+                tvStatus.text = "Todo parece en orden. El cultivo está asimilando nutrientes correctamente."
+                tvResolution.visibility = View.GONE
             }
         }
     }
 
-    private val runnableUpdateCharacter: Runnable = object : Runnable {
-        override fun run() {
-            if (character != null) {
-                initializeCharacter()
-            }
-            handler?.postDelayed(this, DEFAULT_SYNC_INTERVAL)
-        }
-    }
-
-    private val runnableShowCharacterStatus: Runnable = object : Runnable {
-        override fun run() {
-            showStatus()
-            handler?.postDelayed(this, STATUS_SHOW_INTERVAL)
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        handler?.removeCallbacksAndMessages(null)
+        viewRoot = null
     }
 
     companion object {

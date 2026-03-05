@@ -10,4 +10,6 @@
     <color name="title">#CC948F</color>
     <color name="title_light">#F3E4E2</color>
     <color name="red">#E04034</color>
+
+    <color name="nav_inactive_white">#80FFFFFF</color>
 </resources>

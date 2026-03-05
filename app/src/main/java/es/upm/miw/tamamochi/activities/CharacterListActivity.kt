@@ -1,9 +1,12 @@
 package es.upm.miw.tamamochi.activities
 
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ListView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Observer
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.google.firebase.auth.FirebaseUser
 import es.upm.miw.tamamochi.R
 import es.upm.miw.tamamochi.domain.model.Character
@@ -11,34 +14,36 @@ import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
 import es.upm.miw.tamamochi.view.CharacterListViewAdapter
 
-class CharacterListActivity : AppCompatActivity() {
-    var characterRepository: CharacterRepository? = null
-    var tamamochiViewModel: TamamochiViewModel? = null
+class CharacterListActivity : Fragment() {
+    private var characterRepository: CharacterRepository? = null
+    private var tamamochiViewModel: TamamochiViewModel? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_character_list)
-        tamamochiViewModel = TamamochiViewModel.getInstance()
-        characterRepository = CharacterRepository.getInstance()
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.activity_character_list, container, false)
     }
 
-    override fun onStart() {
-        super.onStart()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        // 1. Usamos Safe Calls (?.) en lugar de forzar desempaquetados (!!)
+        tamamochiViewModel = TamamochiViewModel.getInstance()
+        characterRepository = CharacterRepository.getInstance()
+
         val currentUser: FirebaseUser? = tamamochiViewModel?.currentUser
 
         if (currentUser != null) {
-            // 2. Kotlin nos permite usar property access (currentUser.uid en vez de getUid())
-            // 3. Reemplazamos el 'object : Observer' verboso por una función Lambda limpia
-            characterRepository?.findByUid(currentUser.uid)?.observe(this) { characters ->
-                val lvCharacters = findViewById<ListView>(R.id.lvCharacters)
+            characterRepository?.findByUid(currentUser.uid)?.observe(viewLifecycleOwner) { characters ->
+                val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
 
-                // 4. Property access para el adaptador
                 lvCharacters.adapter = CharacterListViewAdapter(
-                    applicationContext,
+                    requireContext(),
                     characters as MutableList<Character>?
-                )
+                ) { selectedCharacter ->
+                    tamamochiViewModel?.setCharacter(selectedCharacter)
+                    findNavController().navigate(R.id.gameMainFragment)
+                }
             }
         }
     }

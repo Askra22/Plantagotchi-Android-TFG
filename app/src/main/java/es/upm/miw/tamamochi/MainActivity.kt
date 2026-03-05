@@ -6,23 +6,20 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
-import androidx.activity.result.ActivityResultCallback
+import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Observer
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
 import com.firebase.ui.auth.AuthUI
-import com.firebase.ui.auth.AuthUI.IdpConfig
 import com.firebase.ui.auth.AuthUI.IdpConfig.EmailBuilder
 import com.firebase.ui.auth.AuthUI.IdpConfig.GoogleBuilder
 import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract
 import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import es.upm.miw.tamamochi.activities.CharacterCreationActivity
-import es.upm.miw.tamamochi.activities.CharacterListActivity
-import es.upm.miw.tamamochi.activities.GameMainActivity
-import es.upm.miw.tamamochi.dialogs.OverwriteCharacterAlertDialog
 import es.upm.miw.tamamochi.domain.model.Character
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
@@ -30,21 +27,20 @@ import es.upm.miw.tamamochi.domain.services.ExternalWeatherService
 import es.upm.miw.tamamochi.domain.services.ServiceRestarter
 import es.upm.miw.tamamochi.domain.services.TamamochiNotificationManager
 import es.upm.miw.tamamochi.domain.services.TamamochiPollingService
-import java.util.Arrays
 
 class MainActivity : AppCompatActivity() {
     private var mAuth: FirebaseAuth? = null
 
-    var playButton: Button? = null
-    var loginButton: Button? = null
-    var createButton: Button? = null
-    var characterListButton: Button? = null
+    // UI Elements
+    private var loginButton: Button? = null
+    private var txtTitle: TextView? = null
+    private var bottomNavigation: BottomNavigationView? = null
+    private var navHostFragmentView: View? = null
 
     private var tamamochiViewModel: TamamochiViewModel? = null
     private var characterRepository: CharacterRepository? = null
 
     var signInLauncher: ActivityResultLauncher<Intent?>? = null
-
     var playerCharacter: Character? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,10 +48,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         instantiateLayoutItems()
+        setupNavigation()
 
         mAuth = FirebaseAuth.getInstance()
 
-        // Magia de Kotlin: Reemplazamos el callback verboso por una función Lambda limpia
         signInLauncher = registerForActivityResult(FirebaseAuthUIActivityResultContract()) { result ->
             if (result != null) {
                 onSignInResult(result)
@@ -67,23 +63,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun instantiateLayoutItems() {
-        playButton = findViewById<Button>(R.id.playButton)
-        loginButton = findViewById<Button>(R.id.loginButton)
-        createButton = findViewById<Button>(R.id.createButton)
-        characterListButton = findViewById<Button>(R.id.characterListButton)
+        loginButton = findViewById(R.id.loginButton)
+        txtTitle = findViewById(R.id.txtTitle)
+        bottomNavigation = findViewById(R.id.bottom_navigation)
+        navHostFragmentView = findViewById(R.id.nav_host_fragment)
+    }
+
+    private fun setupNavigation() {
+        // Enlaza la barra de navegación con el NavController
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+        bottomNavigation?.setupWithNavController(navController)
     }
 
     public override fun onStart() {
         super.onStart()
-        // Check if user is signed in (non-null) and update UI accordingly.
-        val currentUser = mAuth!!.getCurrentUser()
+        val currentUser = mAuth!!.currentUser
         updateUI(currentUser)
         setButtonListeners()
         startServices()
     }
 
     private fun setButtonListeners() {
-        loginButton!!.setOnClickListener {
+        loginButton?.setOnClickListener {
             val providers = listOf(
                 EmailBuilder().build(),
                 GoogleBuilder().build()
@@ -93,28 +95,6 @@ class MainActivity : AppCompatActivity() {
                 .setAvailableProviders(providers)
                 .build()
             signInLauncher!!.launch(signInIntent)
-        }
-
-        playButton!!.setOnClickListener {
-            val intent = if (playerCharacter == null) {
-                Intent(applicationContext, CharacterCreationActivity::class.java)
-            } else {
-                tamamochiViewModel!!.setCharacter(playerCharacter!!)
-                Intent(applicationContext, GameMainActivity::class.java)
-            }
-            startActivity(intent)
-        }
-
-        createButton!!.setOnClickListener {
-            OverwriteCharacterAlertDialog().show(
-                supportFragmentManager,
-                "OVERWRITE_DIALOG"
-            )
-        }
-
-        characterListButton!!.setOnClickListener {
-            val intent = Intent(applicationContext, CharacterListActivity::class.java)
-            startActivity(intent)
         }
     }
 
@@ -132,31 +112,23 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         val broadcastIntent = Intent()
-        broadcastIntent.setAction("restartservice")
+        broadcastIntent.action = "restartservice"
         broadcastIntent.setClass(this, ServiceRestarter::class.java)
         this.sendBroadcast(broadcastIntent)
         super.onDestroy()
     }
 
     private fun onSignInResult(result: FirebaseAuthUIAuthenticationResult) {
-        val response = result.getIdpResponse()
-        if (result.getResultCode() == RESULT_OK) {
-            // Successfully signed in
-            val user = FirebaseAuth.getInstance().getCurrentUser()
+        if (result.resultCode == RESULT_OK) {
+            val user = FirebaseAuth.getInstance().currentUser
             updateUI(user)
-            // ...
-        } else {
-            // Sign in failed. If response is null the user canceled the
-            // sign-in flow using the back button. Otherwise check
-            // response.getError().getErrorCode() and handle the error.
-            // ...
         }
     }
 
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
         val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-        for (service in manager.getRunningServices(Int.Companion.MAX_VALUE)) {
-            if (serviceClass.getName() == service.service.getClassName()) {
+        for (service in manager.getRunningServices(Int.MAX_VALUE)) {
+            if (serviceClass.name == service.service.className) {
                 Log.i("Service status", "Running")
                 return true
             }
@@ -168,10 +140,12 @@ class MainActivity : AppCompatActivity() {
     private fun updateUI(currentUser: FirebaseUser?) {
         if (currentUser != null) {
             tamamochiViewModel?.currentUser = currentUser
-            playButton?.visibility = View.VISIBLE
-            createButton?.visibility = View.VISIBLE
-            characterListButton?.visibility = View.VISIBLE
-            loginButton?.visibility = View.INVISIBLE
+
+            // Ocultar Login, Mostrar App
+            loginButton?.visibility = View.GONE
+            txtTitle?.visibility = View.GONE
+            navHostFragmentView?.visibility = View.VISIBLE
+            bottomNavigation?.visibility = View.VISIBLE
 
             findViewById<View>(R.id.menuConstraintView)?.let { view ->
                 Snackbar.make(
@@ -185,10 +159,11 @@ class MainActivity : AppCompatActivity() {
                 playerCharacter = character
             }
         } else {
-            playButton?.visibility = View.INVISIBLE
-            createButton?.visibility = View.INVISIBLE
-            characterListButton?.visibility = View.INVISIBLE
+            // Mostrar Login, Ocultar App
             loginButton?.visibility = View.VISIBLE
+            txtTitle?.visibility = View.VISIBLE
+            navHostFragmentView?.visibility = View.GONE
+            bottomNavigation?.visibility = View.GONE
         }
     }
 

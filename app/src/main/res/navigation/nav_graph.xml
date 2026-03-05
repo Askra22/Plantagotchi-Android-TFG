@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/gameMainFragment">
+
+    <fragment
+        android:id="@+id/gameMainFragment"
+        android:name="es.upm.miw.tamamochi.activities.GameMainActivity"
+        android:label="Dashboard" />
+
+    <fragment
+        android:id="@+id/characterCreationFragment"
+        android:name="es.upm.miw.tamamochi.activities.CharacterCreationActivity"
+        android:label="Create" />
+
+    <fragment
+        android:id="@+id/characterListFragment"
+        android:name="es.upm.miw.tamamochi.activities.CharacterListActivity"
+        android:label="Catalog" />
+</navigation>

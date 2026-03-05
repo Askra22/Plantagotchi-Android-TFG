@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleService
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.model.pojos.weather.ExternalWeather
 import es.upm.miw.tamamochi.domain.services.device.IWeatherRESTAPIService
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
@@ -33,10 +34,21 @@ class ExternalWeatherService : LifecycleService(), LocationListener {
     private var currentLocation: Location? = null
 
     private val weatherApi: IWeatherRESTAPIService by lazy {
-        val interceptor = HttpLoggingInterceptor().apply {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
-        val client = OkHttpClient.Builder().addInterceptor(interceptor).build()
+        val unitsInterceptor = Interceptor { chain ->
+            val original = chain.request()
+            val url = original.url.newBuilder()
+                .addQueryParameter("units", "metric")
+                .build()
+            chain.proceed(original.newBuilder().url(url).build())
+        }
+
+        val client = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .addInterceptor(unitsInterceptor)
+            .build()
 
         Retrofit.Builder()
             .client(client)
@@ -48,23 +60,26 @@ class ExternalWeatherService : LifecycleService(), LocationListener {
 
     private val runnableService: Runnable = object : Runnable {
         override fun run() {
-            currentLocation?.let { loc ->
-                weatherApi.getCurrentWeather(loc.latitude, loc.longitude, API_KEY)
-                    ?.enqueue(object : Callback<ExternalWeather?> {
-                        override fun onResponse(
-                            call: Call<ExternalWeather?>,
-                            response: Response<ExternalWeather?>
-                        ) {
-                            response.body()?.let { ew ->
-                                tamamochiViewModel?.setExternalEvironment(ew)
-                            }
-                        }
+            val lat = currentLocation?.latitude ?: 40.4168
+            val lon = currentLocation?.longitude ?: -3.7038
 
-                        override fun onFailure(call: Call<ExternalWeather?>, t: Throwable) {
-                            Log.e(TAG, "Error message: ${t.message}")
+            weatherApi.getCurrentWeather(lat, lon, API_KEY)
+                ?.enqueue(object : Callback<ExternalWeather?> {
+                    override fun onResponse(
+                        call: Call<ExternalWeather?>,
+                        response: Response<ExternalWeather?>
+                    ) {
+                        response.body()?.let { ew ->
+                            tamamochiViewModel?.setExternalEvironment(ew)
+                            Log.i(TAG, "Clima actualizado correctamente")
                         }
-                    })
-            }
+                    }
+
+                    override fun onFailure(call: Call<ExternalWeather?>, t: Throwable) {
+                        Log.e(TAG, "Error message: ${t.message}")
+                    }
+                })
+
             handler?.postDelayed(this, DEFAULT_SYNC_INTERVAL)
         }
     }
@@ -106,7 +121,7 @@ class ExternalWeatherService : LifecycleService(), LocationListener {
     companion object {
         const val TAG: String = "MiW - ExternalWeatherService"
         const val API_BASE: String = "https://api.openweathermap.org/data/2.5/"
-        const val API_KEY: String = "c52e71938484116d72f2b24d8fe540ce"
+        const val API_KEY: String = "64a11662c29d0a3f939279a12b94144c"
         const val DEFAULT_SYNC_INTERVAL: Long = 10 * 1000L
     }
 }

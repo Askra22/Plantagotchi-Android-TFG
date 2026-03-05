@@ -1,5 +1,6 @@
 package es.upm.miw.tamamochi.domain.model
 
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseUser
@@ -12,7 +13,8 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
     private var characterRepository: CharacterRepository = CharacterRepository.getInstance()
 
-    var character: MutableLiveData<Character?> = MutableLiveData()
+    val character: MediatorLiveData<Character?> = MediatorLiveData()
+
     var characterStatusList: MutableLiveData<MutableList<CharacterStatus>> = MutableLiveData()
     var internalEnvironment: MutableLiveData<Measurement?> = MutableLiveData()
     var externalEvironment: MutableLiveData<ExternalWeather?> = MutableLiveData()
@@ -21,14 +23,18 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
         set(value) {
             field = value
             if (value != null) {
-                character = characterRepository.findLatestCharacterByUid(value.uid)
+                // 2. Conectamos la BD a nuestro embudo sin romper la referencia
+                val repoLiveData = characterRepository.findByUidAndAlive(value.uid, true)
+                character.addSource(repoLiveData) { activeCharacter ->
+                    character.value = activeCharacter
+                }
             }
         }
 
-    fun setCharacter(character: Character) {
-        this.character.value = character
+    fun setCharacter(newCharacter: Character) {
+        this.character.value = newCharacter
         currentUser?.uid?.let { uid ->
-            characterRepository.saveCharacter(character, uid)
+            characterRepository.saveCharacter(newCharacter, uid)
         }
     }
 

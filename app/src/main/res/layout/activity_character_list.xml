@@ -3,7 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:paddingBottom="80dp"
     android:background="@drawable/menu_background">
+
     <TextView
         android:id="@+id/tvCharacterList"
         android:layout_width="wrap_content"
@@ -11,16 +13,40 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="70dp"
+        android:layout_marginTop="30dp"
         android:textColor="@color/title"
         android:fontFamily="@font/bakso_sapi"
         android:textSize="20sp"
         android:text="@string/txtCharacterList"/>
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/tvCharacterList"
+        android:layout_marginTop="10dp"
+        android:layout_marginHorizontal="20dp"
+        android:background="@android:color/transparent"
+        app:tabIndicatorColor="@color/title"
+        app:tabSelectedTextColor="@color/title"
+        app:tabTextColor="@color/white">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Activos" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Histórico" />
+    </com.google.android.material.tabs.TabLayout>
+
     <ListView
         android:id="@+id/lvCharacters"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/tvCharacterList"
+        app:layout_constraintTop_toBottomOf="@id/tabLayout"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_margin="25dp"
         android:divider="@android:color/transparent"

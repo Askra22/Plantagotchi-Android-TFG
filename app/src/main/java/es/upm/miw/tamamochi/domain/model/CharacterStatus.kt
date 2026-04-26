@@ -8,63 +8,57 @@ enum class CharacterStatus(
     @JvmField val resolutionStringId: Int,
     @JvmField val lifeDrainPerMinute: Double
 ) {
-    COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 1.0),
-    HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 1.0),
-    HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.1),
-    DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.1),
-    BRIGHT_LIGHT(R.string.issueLightTooBright, R.string.resolutionLightTooBright, 0.5),
-    HIGH_CO2(R.string.issueCo2TooHigh, R.string.resolutionCo2TooHigh, 1.2);
+    WARN_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 0.2),
+    WARN_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 0.2),
+    WARN_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.1),
+    WARN_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.1),
+
+    CRIT_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 1.0),
+    CRIT_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 1.0),
+    CRIT_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.8),
+    CRIT_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.8),
+    CRIT_LIGHT(R.string.issueLightTooBright, R.string.resolutionLightTooBright, 0.5),
+    CRIT_CO2(R.string.issueCo2TooHigh, R.string.resolutionCo2TooHigh, 1.2);
 
     companion object {
-        /* https://organosdepalencia.com/biblioteca/articulo/read/76694-cual-es-la-temperatura-minima-recomendada-por-la-oms */
-        const val COLD_THRESHOLD: Double = 18.0
-        const val HOT_THRESHOLD: Double = 24.0
-
-        /* https://www.endesa.com/es/blog/blog-de-endesa/consejos-de-ahorro/humedad-ideal-casa */
-        const val HUMID_THRESHOLD: Double = 50.0
-        const val DRY_THRESHOLD: Double = 30.0
-
-        /* https://www.thoughtco.com/lighting-levels-by-room-1206643 */
-        const val BRIGHT_LIGHT_THRESHOLD: Double = 1100.0
-
-        /* https://www.solerpalau.com/es-es/blog/efectos-co2/ */
-        const val HIGH_CO2_THRESHOLD: Double = 1200.0
-
         @JvmStatic
-        fun getCharacterStatusList(measurement: Measurement): MutableList<CharacterStatus> {
-            // Inicializamos una lista mutable limpia y sin genéricos nulables
-            val characterStatusList = mutableListOf<CharacterStatus>()
+        fun getCharacterStatusList(measurement: Measurement, character: Character?): MutableList<CharacterStatus> {
+            val statusList = mutableListOf<CharacterStatus>()
 
-            // 1. Extracción 100% segura.
-            // Si cualquier paso falla (?.) o el número no es válido (toDoubleOrNull),
-            // aplicamos el Operador Elvis (?:) para asignar un valor intermedio "perfecto" que no drene vida.
+            if (character == null) return statusList
+
             val temp = measurement.temperature?.firstOrNull()?.value?.toDoubleOrNull() ?: 21.0
-            val hum = measurement.humidity?.firstOrNull()?.value?.toDoubleOrNull() ?: 40.0
+            val hum = measurement.humidity?.firstOrNull()?.value?.toDoubleOrNull() ?: 50.0
             val light = measurement.light?.firstOrNull()?.value?.toDoubleOrNull() ?: 500.0
             val co2 = measurement.co2?.firstOrNull()?.value?.toDoubleOrNull() ?: 400.0
 
-            // 2. Evaluamos las condiciones
-            if (temp < COLD_THRESHOLD) {
-                characterStatusList.add(COLD)
-            } else if (temp > HOT_THRESHOLD) {
-                characterStatusList.add(HOT)
-            }
+            val minTemp = character.minTemp?.toDouble() ?: 18.0
+            val maxTemp = character.maxTemp?.toDouble() ?: 25.0
+            val warnMinTemp = character.warnMinTemp?.toDouble() ?: (minTemp - 3.0)
+            val warnMaxTemp = character.warnMaxTemp?.toDouble() ?: (maxTemp + 3.0)
 
-            if (hum < DRY_THRESHOLD) {
-                characterStatusList.add(DRY)
-            } else if (hum > HUMID_THRESHOLD) {
-                characterStatusList.add(HUMID)
-            }
+            if (temp < warnMinTemp) statusList.add(CRIT_COLD)
+            else if (temp < minTemp) statusList.add(WARN_COLD)
+            else if (temp > warnMaxTemp) statusList.add(CRIT_HOT)
+            else if (temp > maxTemp) statusList.add(WARN_HOT)
 
-            if (light > BRIGHT_LIGHT_THRESHOLD) {
-                characterStatusList.add(BRIGHT_LIGHT)
-            }
+            val minHum = character.minHumidity?.toDouble() ?: 40.0
+            val maxHum = character.maxHumidity?.toDouble() ?: 70.0
+            val warnMinHum = character.warnMinHumidity?.toDouble() ?: (minHum - 10.0)
+            val warnMaxHum = character.warnMaxHumidity?.toDouble() ?: (maxHum + 10.0)
 
-            if (co2 > HIGH_CO2_THRESHOLD) {
-                characterStatusList.add(HIGH_CO2)
-            }
+            if (hum < warnMinHum) statusList.add(CRIT_DRY)
+            else if (hum < minHum) statusList.add(WARN_DRY)
+            else if (hum > warnMaxHum) statusList.add(CRIT_HUMID)
+            else if (hum > maxHum) statusList.add(WARN_HUMID)
 
-            return characterStatusList
+            val maxLight = character.maxLight?.toDouble() ?: 1100.0
+            val maxCo2 = character.maxCo2?.toDouble() ?: 1200.0
+
+            if (light > maxLight) statusList.add(CRIT_LIGHT)
+            if (co2 > maxCo2) statusList.add(CRIT_CO2)
+
+            return statusList
         }
     }
 }

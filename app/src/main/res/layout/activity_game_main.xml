@@ -57,7 +57,7 @@
         <LinearLayout
             android:id="@+id/statusLayout"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
+            android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -68,8 +68,8 @@
             android:orientation="vertical"
             android:elevation="4dp">
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/bakso_sapi" android:textColor="@color/title" android:text="💡 Asistente IA del Cultivo" android:textStyle="bold" android:textSize="14sp" android:layout_marginBottom="5dp"/>
-            <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/bakso_sapi" android:textColor="#333333" android:textSize="12sp" android:text="Analizando telemetría en tiempo real..."/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/bakso_sapi" android:textColor="@color/title" android:text="💡 Asistente del Cultivo" android:textStyle="bold" android:textSize="14sp" android:layout_marginBottom="5dp"/>
+            <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/bakso_sapi" android:textColor="#333333" android:textSize="12sp" android:text="Analizando telemetría en tiempo real..." android:layout_marginBottom="5dp"/>
             <TextView android:id="@+id/tvResolution" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_gravity="center_horizontal" android:background="@drawable/background_round" android:backgroundTint="@color/title" android:paddingHorizontal="15dp" android:paddingVertical="5dp" android:fontFamily="@font/bakso_sapi" android:textColor="@color/white" android:textSize="12sp" android:visibility="gone"/>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

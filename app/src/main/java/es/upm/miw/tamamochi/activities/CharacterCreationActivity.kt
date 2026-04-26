@@ -4,9 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
@@ -24,6 +28,8 @@ class CharacterCreationActivity : Fragment() {
     private var tamamochiViewModel: TamamochiViewModel? = null
     private var characterTypeIndex = 0
 
+    private lateinit var spinnerPreset: Spinner
+    private lateinit var rgBalda: RadioGroup
     private lateinit var ivCharacter: ImageView
     private lateinit var tvCharacter: TextView
     private lateinit var etCharacter: EditText
@@ -46,6 +52,28 @@ class CharacterCreationActivity : Fragment() {
     private lateinit var switchP: SwitchMaterial
     private lateinit var switchK: SwitchMaterial
 
+    data class PresetData(
+        val minTemp: Float, val maxTemp: Float, val warnMinTemp: Float, val warnMaxTemp: Float,
+        val minHum: Float, val maxHum: Float, val warnMinHum: Float, val warnMaxHum: Float,
+        val minLight: Float, val maxLight: Float, val warnMinLight: Float, val warnMaxLight: Float,
+        val minCo2: Float, val maxCo2: Float, val warnMinCo2: Float, val warnMaxCo2: Float,
+        val minPh: Float, val maxPh: Float, val warnMinPh: Float, val warnMaxPh: Float,
+        val n: Float, val p: Float, val k: Float
+    )
+
+    private val presetDataMap = mapOf(
+        CharacterType.LECHUGA to PresetData(18f, 22f, 15f, 25f, 50f, 70f, 40f, 80f, 400f, 600f, 300f, 800f, 400f, 800f, 350f, 1000f, 5.5f, 6.0f, 5.0f, 6.5f, 150f, 50f, 200f),
+        CharacterType.FRESA to PresetData(15f, 20f, 10f, 25f, 60f, 75f, 50f, 85f, 400f, 800f, 300f, 1000f, 400f, 800f, 350f, 1000f, 5.5f, 6.0f, 5.0f, 6.5f, 100f, 50f, 150f),
+        CharacterType.TOMATE to PresetData(20f, 25f, 15f, 30f, 50f, 70f, 40f, 85f, 600f, 1000f, 400f, 1200f, 600f, 1000f, 400f, 1200f, 5.5f, 6.5f, 5.0f, 7.0f, 200f, 60f, 300f),
+        CharacterType.PEPINO to PresetData(22f, 28f, 18f, 32f, 60f, 80f, 50f, 90f, 600f, 1000f, 400f, 1200f, 600f, 1000f, 400f, 1200f, 5.5f, 6.0f, 5.0f, 6.5f, 200f, 60f, 250f),
+        CharacterType.PIMIENTO to PresetData(21f, 26f, 18f, 30f, 50f, 70f, 40f, 80f, 600f, 1000f, 400f, 1200f, 600f, 1000f, 400f, 1200f, 5.5f, 6.5f, 5.0f, 7.0f, 180f, 60f, 250f),
+        CharacterType.APIO to PresetData(15f, 21f, 10f, 25f, 60f, 80f, 50f, 85f, 400f, 800f, 300f, 1000f, 400f, 800f, 350f, 1000f, 6.0f, 6.5f, 5.5f, 7.0f, 150f, 50f, 200f),
+        CharacterType.MENTA to PresetData(18f, 24f, 12f, 28f, 50f, 70f, 40f, 80f, 400f, 800f, 300f, 1000f, 400f, 800f, 350f, 1000f, 5.5f, 6.5f, 5.0f, 7.0f, 150f, 40f, 200f),
+        CharacterType.ALBAHACA to PresetData(20f, 25f, 15f, 30f, 40f, 60f, 30f, 70f, 500f, 800f, 350f, 1000f, 400f, 800f, 350f, 1000f, 5.5f, 6.5f, 5.0f, 7.0f, 150f, 50f, 200f),
+        CharacterType.ESPINACA to PresetData(15f, 20f, 10f, 24f, 50f, 70f, 40f, 80f, 300f, 600f, 200f, 800f, 400f, 800f, 350f, 1000f, 5.5f, 6.5f, 5.0f, 7.0f, 180f, 50f, 200f),
+        CharacterType.CILANTRO to PresetData(15f, 22f, 10f, 25f, 50f, 70f, 40f, 80f, 300f, 600f, 200f, 800f, 400f, 800f, 350f, 1000f, 6.0f, 6.7f, 5.5f, 7.2f, 150f, 50f, 200f)
+    )
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -59,6 +87,8 @@ class CharacterCreationActivity : Fragment() {
         tamamochiViewModel = TamamochiViewModel.getInstance()
         characterTypeIndex = 0
 
+        spinnerPreset = view.findViewById(R.id.spinnerPreset)
+        rgBalda = view.findViewById(R.id.rgBalda)
         ivCharacter = view.findViewById(R.id.ivCharacter)
         tvCharacter = view.findViewById(R.id.tvCharacter)
         etCharacter = view.findViewById(R.id.etCharacter)
@@ -81,21 +111,57 @@ class CharacterCreationActivity : Fragment() {
         switchP = view.findViewById(R.id.switchP)
         switchK = view.findViewById(R.id.switchK)
 
-        setupSliders()
+        setupSpinner()
         setupSwitches()
         setCharacterInSelector(characterTypeIndex)
         setButtonListeners(view)
     }
 
-    private fun setupSliders() {
-        sliderTemp.setValues(15.0f, 22.0f)
-        sliderPh.setValues(5.5f, 6.5f)
-        sliderHumidity.setValues(40.0f, 60.0f)
-        sliderLight.setValues(5000.0f, 15000.0f)
-        sliderCo2.setValues(400.0f, 800.0f)
-        sliderN.setValues(10.0f, 15.0f)
-        sliderP.setValues(3.0f, 6.0f)
-        sliderK.setValues(6.0f, 10.0f)
+    private fun setupSpinner() {
+        val presetNames = CharacterType.values().map { it.name }
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, presetNames)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerPreset.adapter = adapter
+
+        spinnerPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                if (characterTypeIndex != position) {
+                    characterTypeIndex = position
+                    setCharacterInSelector(characterTypeIndex)
+                    autoFillSliders(CharacterType.values()[characterTypeIndex])
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+    }
+
+    private fun autoFillSliders(type: CharacterType) {
+        val preset = presetDataMap[type]
+        if (preset != null) {
+            switchTemp.isChecked = true
+            sliderTemp.setValues(preset.minTemp, preset.maxTemp)
+
+            switchPh.isChecked = true
+            sliderPh.setValues(preset.minPh, preset.maxPh)
+
+            switchHumidity.isChecked = true
+            sliderHumidity.setValues(preset.minHum, preset.maxHum)
+
+            switchLight.isChecked = true
+            sliderLight.setValues(preset.minLight, preset.maxLight)
+
+            switchCo2.isChecked = true
+            sliderCo2.setValues(preset.minCo2, preset.maxCo2)
+
+            switchN.isChecked = true
+            sliderN.setValues((preset.n - 10f).coerceAtLeast(0f), preset.n + 10f)
+
+            switchP.isChecked = true
+            sliderP.setValues((preset.p - 5f).coerceAtLeast(0f), preset.p + 5f)
+
+            switchK.isChecked = true
+            sliderK.setValues((preset.k - 10f).coerceAtLeast(0f), preset.k + 10f)
+        }
     }
 
     private fun setupSwitches() {
@@ -121,6 +187,7 @@ class CharacterCreationActivity : Fragment() {
         val characterType = CharacterType.values()[currentCharacterTypeIndex]
         ivCharacter.setImageDrawable(AppCompatResources.getDrawable(requireContext(), characterType.adultDrawableId))
         tvCharacter.text = characterType.toString()
+        etCharacter.setText(characterType.toString())
     }
 
     private fun setButtonListeners(view: View) {
@@ -134,28 +201,60 @@ class CharacterCreationActivity : Fragment() {
 
     private fun createCharacter() {
         val user = tamamochiViewModel?.currentUser
-
         if (user != null) {
+            val selectedType = CharacterType.values()[characterTypeIndex]
+            val currentPreset = presetDataMap[selectedType]
+
+            val baldaSeleccionada = when (rgBalda.checkedRadioButtonId) {
+                R.id.rbBalda1 -> "balda_1"
+                R.id.rbBalda2 -> "balda_2"
+                R.id.rbBalda3 -> "balda_3"
+                else -> "balda_1"
+            }
+
+            val tempMin = if (switchTemp.isChecked) sliderTemp.values[0] else null
+            val tempMax = if (switchTemp.isChecked) sliderTemp.values[1] else null
+            val warnTempMin = if (tempMin != null) (currentPreset?.warnMinTemp ?: (tempMin - 3f)) else null
+            val warnTempMax = if (tempMax != null) (currentPreset?.warnMaxTemp ?: (tempMax + 3f)) else null
+
+            val phMin = if (switchPh.isChecked) sliderPh.values[0] else null
+            val phMax = if (switchPh.isChecked) sliderPh.values[1] else null
+            val warnPhMin = if (phMin != null) (currentPreset?.warnMinPh ?: (phMin - 0.5f)) else null
+            val warnPhMax = if (phMax != null) (currentPreset?.warnMaxPh ?: (phMax + 0.5f)) else null
+
+            val humMin = if (switchHumidity.isChecked) sliderHumidity.values[0] else null
+            val humMax = if (switchHumidity.isChecked) sliderHumidity.values[1] else null
+            val warnHumMin = if (humMin != null) (currentPreset?.warnMinHum ?: (humMin - 10f)) else null
+            val warnHumMax = if (humMax != null) (currentPreset?.warnMaxHum ?: (humMax + 10f)) else null
+
+            val lightMin = if (switchLight.isChecked) sliderLight.values[0] else null
+            val lightMax = if (switchLight.isChecked) sliderLight.values[1] else null
+            val warnLightMin = if (lightMin != null) (currentPreset?.warnMinLight ?: (lightMin - 500f)) else null
+            val warnLightMax = if (lightMax != null) (currentPreset?.warnMaxLight ?: (lightMax + 500f)) else null
+
+            val co2Min = if (switchCo2.isChecked) sliderCo2.values[0] else null
+            val co2Max = if (switchCo2.isChecked) sliderCo2.values[1] else null
+            val warnCo2Min = if (co2Min != null) (currentPreset?.warnMinCo2 ?: (co2Min - 50f)) else null
+            val warnCo2Max = if (co2Max != null) (currentPreset?.warnMaxCo2 ?: (co2Max + 200f)) else null
+
+            val nMin = if (switchN.isChecked) sliderN.values[0] else null
+            val nMax = if (switchN.isChecked) sliderN.values[1] else null
+            val pMin = if (switchP.isChecked) sliderP.values[0] else null
+            val pMax = if (switchP.isChecked) sliderP.values[1] else null
+            val kMin = if (switchK.isChecked) sliderK.values[0] else null
+            val kMax = if (switchK.isChecked) sliderK.values[1] else null
+
             val character = Character(
-                CharacterType.values()[characterTypeIndex],
+                selectedType,
                 etCharacter.text.toString(),
                 Date(),
-                if (switchTemp.isChecked) sliderTemp.values[0] else null,
-                if (switchTemp.isChecked) sliderTemp.values[1] else null,
-                if (switchPh.isChecked) sliderPh.values[0] else null,
-                if (switchPh.isChecked) sliderPh.values[1] else null,
-                if (switchHumidity.isChecked) sliderHumidity.values[0] else null,
-                if (switchHumidity.isChecked) sliderHumidity.values[1] else null,
-                if (switchLight.isChecked) sliderLight.values[0] else null,
-                if (switchLight.isChecked) sliderLight.values[1] else null,
-                if (switchCo2.isChecked) sliderCo2.values[0] else null,
-                if (switchCo2.isChecked) sliderCo2.values[1] else null,
-                if (switchN.isChecked) sliderN.values[0] else null,
-                if (switchN.isChecked) sliderN.values[1] else null,
-                if (switchP.isChecked) sliderP.values[0] else null,
-                if (switchP.isChecked) sliderP.values[1] else null,
-                if (switchK.isChecked) sliderK.values[0] else null,
-                if (switchK.isChecked) sliderK.values[1] else null
+                baldaSeleccionada,
+                tempMin, tempMax, warnTempMin, warnTempMax,
+                phMin, phMax, warnPhMin, warnPhMax,
+                humMin, humMax, warnHumMin, warnHumMax,
+                lightMin, lightMax, warnLightMin, warnLightMax,
+                co2Min, co2Max, warnCo2Min, warnCo2Max,
+                nMin, nMax, pMin, pMax, kMin, kMax
             )
 
             val savedCharacter = CharacterRepository.getInstance().saveCharacter(character, user.uid)
@@ -165,6 +264,8 @@ class CharacterCreationActivity : Fragment() {
 
     private fun manageSelectionIndex(i: Int) {
         characterTypeIndex = Math.floorMod(i, CharacterType.values().size)
+        spinnerPreset.setSelection(characterTypeIndex)
         setCharacterInSelector(characterTypeIndex)
+        autoFillSliders(CharacterType.values()[characterTypeIndex])
     }
 }

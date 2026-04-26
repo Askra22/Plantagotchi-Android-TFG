@@ -92,23 +92,31 @@ class TamamochiPollingService : LifecycleService() {
     }
 
     private fun fetchLastTelemetry() {
-        val keys = "co2,humidity,light,soilTemp1,soilTemp2,temperature"
-        val useStrictDataTypes = "false"
+        // Hacemos la llamada al simulador Python enviando la palabra "test" como deviceId
+        telemetryApi.getLastTelemetry("test")
+            ?.enqueue(object : Callback<Map<String, Measurement>?> {
+                override fun onResponse(call: Call<Map<String, Measurement>?>, response: Response<Map<String, Measurement>?>) {
+                    val armarioCompleto = response.body()
 
-        telemetryApi.getLastTelemetry(token, DEVICE_ID, keys, useStrictDataTypes)
-            ?.enqueue(object : Callback<Measurement?> {
-                override fun onResponse(call: Call<Measurement?>, response: Response<Measurement?>) {
-                    val lm = response.body()
-                    if (lm != null) {
-                        tamamochiViewModel?.setInternalEnvironment(lm)
-                        handleLifeDrain(CharacterStatus.getCharacterStatusList(lm))
-                    } else if (response.code() == 401) {
-                        getToken()
+                    if (armarioCompleto != null) {
+                        // Rescatamos la balda donde plantamos el cultivo activo (por defecto balda_1)
+                        val baldaDeMiPlanta = character?.baldaId ?: "balda_1"
+
+                        // Extraemos solo la telemetría de esa balda
+                        val telemetriaFiltrada = armarioCompleto[baldaDeMiPlanta]
+
+                        if (telemetriaFiltrada != null) {
+                            tamamochiViewModel?.setInternalEnvironment(telemetriaFiltrada)
+
+                            // Aquí se aplican los 3 gradientes de daño que programamos antes
+                            val statusList = CharacterStatus.getCharacterStatusList(telemetriaFiltrada, character)
+                            handleLifeDrain(statusList)
+                        }
                     }
                 }
 
-                override fun onFailure(call: Call<Measurement?>, t: Throwable) {
-                    Log.e(TAG, "Error message: ${t.message}")
+                override fun onFailure(call: Call<Map<String, Measurement>?>, t: Throwable) {
+                    Log.e(TAG, "Error de red conectando al Armario: ${t.message}")
                 }
             })
     }
@@ -167,6 +175,7 @@ class TamamochiPollingService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         handler = Handler(Looper.getMainLooper())
+        // Acorto el tiempo para pruebas
         handler?.postDelayed(runnableService, 3000)
         return START_STICKY
     }
@@ -183,23 +192,30 @@ class TamamochiPollingService : LifecycleService() {
         val currentChar = character ?: return
 
         if (currentChar.alive == true) {
-            var characterLife = currentChar.life ?: 100
+            // Empezamos asumiendo que el life es un Double para mayor precisión matemática, pero lo casteamos a Double
+            var currentLifeDouble = (currentChar.life ?: 100).toDouble()
             val characterAge = CharacterAge.getCharacterAge(currentChar.characterBirthDate)
 
+            // Restamos la vida base de las alertas (Optimo = 0, Warn = poco, Crit = mucho) multiplicada por la fase de vida
             for (status in characterStatusList) {
-                characterLife = (characterLife - status.lifeDrainPerMinute * characterAge.drainMultiplier).toInt()
+                currentLifeDouble -= (status.lifeDrainPerMinute * characterAge.drainMultiplier)
             }
 
-            if (characterStatusList.isEmpty() && (characterLife + 3) < 100) {
-                characterLife += 3
+            // Si no hay problemas, la planta recupera vida sola poco a poco
+            if (characterStatusList.isEmpty() && currentLifeDouble < 100) {
+                currentLifeDouble += 1.5
             }
 
-            if (characterLife < 0) {
-                characterLife = 0
+            // Mantenemos los limites de 0 a 100
+            if (currentLifeDouble < 0) {
+                currentLifeDouble = 0.0
                 currentChar.alive = false
+            } else if (currentLifeDouble > 100) {
+                currentLifeDouble = 100.0
             }
 
-            currentChar.life = characterLife
+            // Guardamos como Int truncado para Firebase y la Interfaz
+            currentChar.life = currentLifeDouble.toInt()
             tamamochiViewModel?.setCharacter(currentChar)
         }
     }
@@ -212,6 +228,6 @@ class TamamochiPollingService : LifecycleService() {
         private const val DEVICE_ID = "cf87adf0-dc76-11ec-b1ed-e5d3f0ce866e"
         private const val USER_THB = "studentupm2022@gmail.com"
         private const val PASS_THB = "student"
-        const val DEFAULT_SYNC_INTERVAL: Long = 60 * 1000L
+        const val DEFAULT_SYNC_INTERVAL: Long = 10 * 1000L // 10 Segundos para que las pruebas de vida bajen rápido
     }
 }

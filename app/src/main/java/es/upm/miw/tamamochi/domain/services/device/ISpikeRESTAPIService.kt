@@ -15,16 +15,11 @@ import retrofit2.http.Query
 interface ISpikeRESTAPIService {
     @POST("login")
     fun postAuthorizationBearer(@Body credentials: Credentials?): Call<AuthorizationBearer?>?
-
-    @GET("{deviceid}/values/timeseries")
+    @GET("{deviceid}")
     fun getLastTelemetry(
-        @Header("Authorization") authorization: String?,
-        @Path("deviceid") deviceId: String?,
-        @Query("keys") keys: String?,
-        @Query("useStrictDataTypes") useStrictDataTypes: String?
-    ): Call<Measurement?>?
+        @Path("deviceid") deviceId: String?
+    ): Call<Map<String, Measurement>?>?
 
-    //https://thingsboard.cloud:443/api/plugins/telemetry/DEVICE/{{deviceId}}/values/timeseries?keys=co2&useStrictDataTypes=false
     @GET("{deviceid}/values/timeseries")
     fun getTelemetries(
         @Header("Authorization") authorization: String?,
@@ -32,9 +27,5 @@ interface ISpikeRESTAPIService {
         @Query("keys") keys: String?,
         @Query("startTs") startTs: String?,
         @Query("endTs") endTs: String?
-    ): Call<Sensors?>? // API_BASE_GET = "https://thingsboard.cloud:443/api/plugins/telemetry/DEVICE/";
-    // https://thingsboard.cloud:443/api/plugins/telemetry/DEVICE/xxxxxx/values/timeseries?keys=XXXXXXX&startTs=xxxxxx&endTs=xxxxx
-    // https://thingsboard.cloud:443/api/plugins/telemetry/DEVICE/{{deviceId}}/values/timeseries?keys=co2,humidity,light,soilTemp1,soilTemp2,temperature&startTs={{iniTimestamp}}&endTs={{endTimestamp}}
-    // Authorization TYPE: Bearer Token
-    // Token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJzdHVkZW50dXBtMjAyMkBnbWFpbC5jb20iLCJ1c2VySWQiOiI4NDg1OTU2MC00NzU2LTExZWQtOTQ1YS1lOWViYTIyYjlkZjYiLCJzY29wZXMiOlsiVEVOQU5UX0FETUlOIl0sImlzcyI6InRoaW5nc2JvYXJkLmNsb3VkIiwiaWF0IjoxNjY2Nzg0OTQ3LCJleHAiOjE2NjY4MTM3NDcsImZpcnN0TmFtZSI6IlN0dWRlbnQiLCJsYXN0TmFtZSI6IlVQTSIsImVuYWJsZWQiOnRydWUsImlzUHVibGljIjpmYWxzZSwiaXNCaWxsaW5nU2VydmljZSI6ZmFsc2UsInByaXZhY3lQb2xpY3lBY2NlcHRlZCI6dHJ1ZSwidGVybXNPZlVzZUFjY2VwdGVkIjp0cnVlLCJ0ZW5hbnRJZCI6ImUyZGQ2NTAwLTY3OGEtMTFlYi05MjJjLWY3NDAyMTlhYmNiOCIsImN1c3RvbWVySWQiOiIxMzgxNDAwMC0xZGQyLTExYjItODA4MC04MDgwODA4MDgwODAifQ.UZxOkXxHFn_GORyEv6NtHui6MFzsUtrrJLk5hNq7OHv0ob6uU9jd_uVtyQu77ombqxQ9ZV1mqU9ADcyAoOqE2w
+    ): Call<Sensors?>?
 }

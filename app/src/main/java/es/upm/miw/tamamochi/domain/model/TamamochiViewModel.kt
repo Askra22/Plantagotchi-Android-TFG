@@ -44,7 +44,7 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
     fun setInternalEnvironment(environment: Measurement) {
         this.internalEnvironment.value = environment
-        this.characterStatusList.value = CharacterStatus.getCharacterStatusList(environment)
+        this.characterStatusList.value = CharacterStatus.getCharacterStatusList(environment, character.value)
     }
 
     fun setExternalEvironment(externalWeather: ExternalWeather?) {

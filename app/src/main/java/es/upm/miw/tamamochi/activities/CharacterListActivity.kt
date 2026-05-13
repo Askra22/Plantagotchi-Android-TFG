@@ -1,10 +1,14 @@
 package es.upm.miw.tamamochi.activities
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ListView
+import android.widget.RadioGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.auth.FirebaseUser
@@ -17,6 +21,8 @@ import es.upm.miw.tamamochi.view.CharacterListViewAdapter
 class CharacterListActivity : Fragment() {
     private var characterRepository: CharacterRepository? = null
     private var tamamochiViewModel: TamamochiViewModel? = null
+    private var allCharacters: List<Character> = listOf()
+    private var showActive: Boolean = true
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,19 +38,62 @@ class CharacterListActivity : Fragment() {
         characterRepository = CharacterRepository.getInstance()
 
         val currentUser: FirebaseUser? = tamamochiViewModel?.currentUser
+        val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
+        val rgFilter = view.findViewById<RadioGroup>(R.id.rgFilter)
+
+        rgFilter?.setOnCheckedChangeListener { _, checkedId ->
+            showActive = (checkedId == R.id.rbActive)
+            updateList(view)
+        }
 
         if (currentUser != null) {
             characterRepository?.findByUid(currentUser.uid)?.observe(viewLifecycleOwner) { characters ->
-                val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
-
-                lvCharacters.adapter = CharacterListViewAdapter(
-                    requireContext(),
-                    characters as MutableList<Character>?
-                ) { selectedCharacter ->
-                    tamamochiViewModel?.setCharacter(selectedCharacter)
-                    findNavController().navigate(R.id.gameMainFragment)
-                }
+                allCharacters = characters as? List<Character> ?: emptyList()
+                updateList(view)
             }
         }
+
+        lvCharacters.onItemLongClickListener = AdapterView.OnItemLongClickListener { _, _, position, _ ->
+            val characterToDelete = lvCharacters.adapter.getItem(position) as Character
+            showDeleteDialog(characterToDelete)
+            true
+        }
+    }
+
+    private fun updateList(view: View) {
+        val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
+
+        val filteredList = if (showActive) {
+            allCharacters.filter { it.alive == true }
+        } else {
+            allCharacters.filter { it.alive != true }
+        }
+
+        lvCharacters.adapter = CharacterListViewAdapter(
+            requireContext(),
+            filteredList.toMutableList()
+        ) { selectedCharacter ->
+            if (selectedCharacter.alive == true) {
+                tamamochiViewModel?.setCharacter(selectedCharacter)
+                findNavController().navigate(R.id.gameMainFragment)
+            } else {
+                Toast.makeText(context, "No puedes jugar con un cultivo histórico", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun showDeleteDialog(character: Character) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Eliminar Cultivo")
+            .setMessage("¿Estás seguro de que quieres eliminar a ${character.characterName} permanentemente? Esto borrará toda su telemetría asociada.")
+            .setPositiveButton("Eliminar") { _, _ ->
+                val currentUser = tamamochiViewModel?.currentUser
+                if (currentUser != null && character.characterId != null) {
+                    characterRepository?.deleteCharacter(character.characterId!!, currentUser.uid)
+                    Toast.makeText(context, "Cultivo eliminado", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 }

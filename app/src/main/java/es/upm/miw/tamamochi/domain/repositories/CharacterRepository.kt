@@ -117,7 +117,14 @@ class CharacterRepository private constructor() {
             })
         return character
     }
+    fun deleteCharacter(characterId: String, uid: String) {
+        val databaseReference = com.google.firebase.database.FirebaseDatabase.getInstance()
+            .getReference("characters")
+            .child(uid)
+            .child(characterId)
 
+        databaseReference.removeValue()
+    }
     companion object {
         private var _instance: CharacterRepository? = null
 

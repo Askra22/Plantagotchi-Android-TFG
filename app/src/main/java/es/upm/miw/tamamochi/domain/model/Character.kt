@@ -103,10 +103,21 @@ class Character {
         get() {
             val birthTime = characterBirthDate?.time ?: return 0
             val nowTime = Date().time
-            return ((nowTime - birthTime) / (1000 * 60 * 60 * 24)).toInt()
+            return (((nowTime - birthTime) * TIME_MULTIPLIER) / (1000 * 60 * 60 * 24)).toInt()
         }
 
     override fun toString(): String {
         return "Character{name='$characterName', Balda='$baldaId', Temp=${minTemp}/${maxTemp}}"
+    }
+
+    companion object {
+        private var internalMultiplier: Long = 9L
+
+        fun setTimeMultiplier(value: Long) {
+            internalMultiplier = value
+        }
+
+        val TIME_MULTIPLIER: Long
+            get() = internalMultiplier
     }
 }

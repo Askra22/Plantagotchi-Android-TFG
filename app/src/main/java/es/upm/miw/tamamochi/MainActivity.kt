@@ -24,6 +24,7 @@ import es.upm.miw.tamamochi.domain.model.Character
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
 import es.upm.miw.tamamochi.domain.services.ExternalWeatherService
+import es.upm.miw.tamamochi.domain.services.PrefsManager
 import es.upm.miw.tamamochi.domain.services.ServiceRestarter
 import es.upm.miw.tamamochi.domain.services.TamamochiNotificationManager
 import es.upm.miw.tamamochi.domain.services.TamamochiPollingService
@@ -57,7 +58,8 @@ class MainActivity : AppCompatActivity() {
                 onSignInResult(result)
             }
         }
-
+        val prefs = PrefsManager(this)
+        Character.setTimeMultiplier(prefs.timeMultiplier)
         tamamochiViewModel = TamamochiViewModel.getInstance()
         characterRepository = CharacterRepository.getInstance()
     }

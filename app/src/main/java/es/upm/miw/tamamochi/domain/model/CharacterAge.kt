@@ -13,20 +13,17 @@ enum class CharacterAge(val ageHours: Int, @JvmField val drainMultiplier: Int) {
     companion object {
         @JvmStatic
         fun getCharacterAge(birthDate: Date?): CharacterAge {
-            // Protección contra nulos: si no hay fecha, no hay edad
             if (birthDate == null) return NONE
 
             val now = Date()
-            // Usamos la propiedad .time nativa de Kotlin
-            val ageHours = (now.time - birthDate.time).toDouble() / 3600000.0
+            val ageHours = ((now.time - birthDate.time) * Character.TIME_MULTIPLIER).toDouble() / 3600000.0
 
-            // Recorremos los valores del enum de forma segura
             for (characterAge in values()) {
-                if (ageHours <= characterAge.ageHours) {
+                if (characterAge != NONE && ageHours <= characterAge.ageHours) {
                     return characterAge
                 }
             }
-            return NONE
+            return DEAD
         }
     }
 }

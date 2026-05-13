@@ -22,6 +22,7 @@ import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.AuthorizationBearer
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.Credentials
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement
+import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
 import es.upm.miw.tamamochi.domain.services.device.ISpikeRESTAPIService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -92,24 +93,24 @@ class TamamochiPollingService : LifecycleService() {
     }
 
     private fun fetchLastTelemetry() {
-        // Hacemos la llamada al simulador Python enviando la palabra "test" como deviceId
         telemetryApi.getLastTelemetry("test")
             ?.enqueue(object : Callback<Map<String, Measurement>?> {
                 override fun onResponse(call: Call<Map<String, Measurement>?>, response: Response<Map<String, Measurement>?>) {
                     val armarioCompleto = response.body()
 
                     if (armarioCompleto != null) {
-                        // Rescatamos la balda donde plantamos el cultivo activo (por defecto balda_1)
                         val baldaDeMiPlanta = character?.baldaId ?: "balda_1"
-
-                        // Extraemos solo la telemetría de esa balda
                         val telemetriaFiltrada = armarioCompleto[baldaDeMiPlanta]
 
                         if (telemetriaFiltrada != null) {
-                            tamamochiViewModel?.setInternalEnvironment(telemetriaFiltrada)
-
-                            // Aquí se aplican los 3 gradientes de daño que programamos antes
+                            // 1. Calculamos las anomalías reales en base a la planta actual
                             val statusList = CharacterStatus.getCharacterStatusList(telemetriaFiltrada, character)
+
+                            // 2. Le pasamos al ViewModel la telemetría y la lista de estados YA calculada
+                            tamamochiViewModel?.setInternalEnvironment(telemetriaFiltrada)
+                            tamamochiViewModel?.setCharacterStatus(statusList)
+
+                            // 3. Procesamos el daño
                             handleLifeDrain(statusList)
                         }
                     }
@@ -175,48 +176,64 @@ class TamamochiPollingService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         handler = Handler(Looper.getMainLooper())
-        // Acorto el tiempo para pruebas
         handler?.postDelayed(runnableService, 3000)
         return START_STICKY
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        val broadcastIntent = Intent(this, ServiceRestarter::class.java).apply {
-            action = "restartservice"
-        }
-        sendBroadcast(broadcastIntent)
+        // DESACTIVAMOS ESTO para evitar el crash en Android 12+
+        // val broadcastIntent = Intent(this, ServiceRestarter::class.java).apply {
+        //     action = "restartservice"
+        // }
+        // sendBroadcast(broadcastIntent)
     }
 
     private fun handleLifeDrain(characterStatusList: MutableList<CharacterStatus>) {
         val currentChar = character ?: return
+        val currentUser = tamamochiViewModel?.currentUser ?: return
 
         if (currentChar.alive == true) {
-            // Empezamos asumiendo que el life es un Double para mayor precisión matemática, pero lo casteamos a Double
-            var currentLifeDouble = (currentChar.life ?: 100).toDouble()
             val characterAge = CharacterAge.getCharacterAge(currentChar.characterBirthDate)
 
-            // Restamos la vida base de las alertas (Optimo = 0, Warn = poco, Crit = mucho) multiplicada por la fase de vida
+            // Si llega a la edad máxima, forzamos la muerte.
+            if (characterAge == CharacterAge.DEAD) {
+                currentChar.life = 0
+                currentChar.alive = false
+                // ACTUALIZACIÓN DIRECTA AL REPOSITORIO
+                CharacterRepository.getInstance().saveCharacter(currentChar, currentUser.uid)
+                // Y actualizamos la UI
+                tamamochiViewModel?.setCharacter(currentChar)
+                return
+            }
+
+            var currentLifeDouble = (currentChar.life ?: 100).toDouble()
+
             for (status in characterStatusList) {
+                // El daño se multiplica por el factor de la edad (ej: un bebé pierde 2x corazones)
                 currentLifeDouble -= (status.lifeDrainPerMinute * characterAge.drainMultiplier)
             }
 
-            // Si no hay problemas, la planta recupera vida sola poco a poco
+            // Cura progresiva si no hay anomalías y no tiene la vida a tope
             if (characterStatusList.isEmpty() && currentLifeDouble < 100) {
                 currentLifeDouble += 1.5
             }
 
-            // Mantenemos los limites de 0 a 100
-            if (currentLifeDouble < 0) {
+            // Comprobación de límites (0-100)
+            if (currentLifeDouble <= 0) {
                 currentLifeDouble = 0.0
                 currentChar.alive = false
             } else if (currentLifeDouble > 100) {
                 currentLifeDouble = 100.0
             }
-
-            // Guardamos como Int truncado para Firebase y la Interfaz
-            currentChar.life = currentLifeDouble.toInt()
-            tamamochiViewModel?.setCharacter(currentChar)
+            val newLifeInt = currentLifeDouble.toInt()
+            if (newLifeInt != currentChar.life || currentChar.alive == false) {
+                currentChar.life = newLifeInt
+                CharacterRepository.getInstance().saveCharacter(currentChar, currentUser.uid)
+                Handler(Looper.getMainLooper()).post {
+                    tamamochiViewModel?.setCharacter(currentChar)
+                }
+            }
         }
     }
 
@@ -228,6 +245,6 @@ class TamamochiPollingService : LifecycleService() {
         private const val DEVICE_ID = "cf87adf0-dc76-11ec-b1ed-e5d3f0ce866e"
         private const val USER_THB = "studentupm2022@gmail.com"
         private const val PASS_THB = "student"
-        const val DEFAULT_SYNC_INTERVAL: Long = 10 * 1000L // 10 Segundos para que las pruebas de vida bajen rápido
+        const val DEFAULT_SYNC_INTERVAL: Long = 10 * 1000L
     }
 }

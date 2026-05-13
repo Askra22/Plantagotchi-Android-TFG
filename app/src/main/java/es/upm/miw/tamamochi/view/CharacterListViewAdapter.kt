@@ -71,6 +71,9 @@ class CharacterListViewAdapter(
             viewHolder.tvParamNpk = view.findViewById(R.id.tvParamNpk)
             viewHolder.btnMonitor = view.findViewById(R.id.btnMonitor)
 
+            viewHolder.btnMonitor?.isFocusable = false
+            viewHolder.btnMonitor?.isFocusableInTouchMode = false
+
             view.tag = viewHolder
         } else {
             viewHolder = view.tag as CharacterViewHolder
@@ -110,6 +113,7 @@ class CharacterListViewAdapter(
                     viewHolder.cardDetails?.visibility = View.VISIBLE
                 }
             }
+
             viewHolder.btnMonitor?.setOnClickListener {
                 onMonitorClick(character)
             }

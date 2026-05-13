@@ -1,6 +1,5 @@
 package es.upm.miw.tamamochi.domain.model
 
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseUser
@@ -13,28 +12,23 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
     private var characterRepository: CharacterRepository = CharacterRepository.getInstance()
 
-    val character: MediatorLiveData<Character?> = MediatorLiveData()
+    // Cambiado a MutableLiveData para evitar que Firebase sobrescriba la selección manual
+    val character: MutableLiveData<Character?> = MutableLiveData()
 
     var characterStatusList: MutableLiveData<MutableList<CharacterStatus>> = MutableLiveData()
     var internalEnvironment: MutableLiveData<Measurement?> = MutableLiveData()
     var externalEvironment: MutableLiveData<ExternalWeather?> = MutableLiveData()
 
     var currentUser: FirebaseUser? = null
-        set(value) {
-            field = value
-            if (value != null) {
-                // 2. Conectamos la BD a nuestro embudo sin romper la referencia
-                val repoLiveData = characterRepository.findByUidAndAlive(value.uid, true)
-                character.addSource(repoLiveData) { activeCharacter ->
-                    character.value = activeCharacter
-                }
-            }
-        }
 
     fun setCharacter(newCharacter: Character) {
         this.character.value = newCharacter
+    }
+
+
+    fun updateCharacterToDB(characterToSave: Character) {
         currentUser?.uid?.let { uid ->
-            characterRepository.saveCharacter(newCharacter, uid)
+            characterRepository.saveCharacter(characterToSave, uid)
         }
     }
 
@@ -44,7 +38,6 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
     fun setInternalEnvironment(environment: Measurement) {
         this.internalEnvironment.value = environment
-        this.characterStatusList.value = CharacterStatus.getCharacterStatusList(environment, character.value)
     }
 
     fun setExternalEvironment(externalWeather: ExternalWeather?) {

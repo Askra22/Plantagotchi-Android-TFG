@@ -208,6 +208,7 @@
             android:valueFrom="10.0"
             android:valueTo="40.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutTemp" />
 
         <LinearLayout
@@ -242,6 +243,7 @@
             android:valueFrom="0.0"
             android:valueTo="14.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutPh" />
 
         <LinearLayout
@@ -276,6 +278,7 @@
             android:valueFrom="0.0"
             android:valueTo="100.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutHumidity" />
 
         <LinearLayout
@@ -311,6 +314,7 @@
             android:valueFrom="0.0"
             android:valueTo="20000.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutLight" />
 
         <LinearLayout
@@ -346,6 +350,7 @@
             android:valueFrom="400.0"
             android:valueTo="2000.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutCo2" />
 
         <LinearLayout
@@ -381,6 +386,7 @@
             android:valueFrom="0.0"
             android:valueTo="300.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutN" />
 
         <LinearLayout
@@ -416,6 +422,7 @@
             android:valueFrom="0.0"
             android:valueTo="150.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutP" />
 
         <LinearLayout
@@ -451,6 +458,7 @@
             android:valueFrom="0.0"
             android:valueTo="350.0"
             android:visibility="gone"
+            app:labelBehavior="visible"
             app:layout_constraintTop_toBottomOf="@id/layoutK" />
 
         <Button

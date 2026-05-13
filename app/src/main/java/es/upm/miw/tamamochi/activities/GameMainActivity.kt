@@ -41,18 +41,15 @@ class GameMainActivity : Fragment() {
 
         tamamochiViewModel = TamamochiViewModel.getInstance()
 
-        // El estado de carga inicial por defecto
         view.findViewById<TextView>(R.id.tvCharacterName).text = "Sincronizando..."
         view.findViewById<TextView>(R.id.tvStatus).text = "Buscando cultivo en el armario..."
         view.findViewById<TextView>(R.id.tvResolution).visibility = View.GONE
 
-        // Observador limpio y único
         tamamochiViewModel?.character?.observe(viewLifecycleOwner) { newCharacter ->
             character = newCharacter
             if (newCharacter != null) {
                 initializeCharacter(view)
             } else {
-                // Si la BD confirma que es nulo, significa que no hay cultivos activos
                 view.findViewById<TextView>(R.id.tvCharacterName).text = "Sin Cultivo Activo"
                 view.findViewById<TextView>(R.id.tvCharacterAge).text = "0 DÍAS"
                 view.findViewById<TextView>(R.id.tvStatus).text = "No se ha detectado ningún cultivo activo."
@@ -67,9 +64,6 @@ class GameMainActivity : Fragment() {
         }
 
         statusIndex = 0
-        view.findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
-            if (character?.alive == true) showStatus(view)
-        }
 
         val drawerLayout = view.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.drawerLayout)
         val btnMenuSensores = view.findViewById<ImageView>(R.id.btnMenuSensores)
@@ -84,6 +78,9 @@ class GameMainActivity : Fragment() {
     private fun setupObservers(view: View) {
         tamamochiViewModel?.characterStatusList?.observe(viewLifecycleOwner) { statusList ->
             characterStatusList = statusList as? MutableList<CharacterStatus>
+            if (character?.alive == true) {
+                showStatus(view)
+            }
         }
 
         tamamochiViewModel?.internalEnvironment?.observe(viewLifecycleOwner) { environment ->
@@ -109,15 +106,7 @@ class GameMainActivity : Fragment() {
             }
         }
 
-        val runnableShowCharacterStatus = object : Runnable {
-            override fun run() {
-                if (character?.alive == true) showStatus(view)
-                handler?.postDelayed(this, STATUS_SHOW_INTERVAL)
-            }
-        }
-
         handler?.post(runnableUpdateCharacter)
-        handler?.post(runnableShowCharacterStatus)
     }
 
     private fun updateInternalEnvironmentData(view: View, internalEnvironment: Measurement) {
@@ -182,12 +171,10 @@ class GameMainActivity : Fragment() {
         if (currentChar != null && currentChar.alive == true) {
             val statusList = characterStatusList
             if (!statusList.isNullOrEmpty()) {
-                statusIndex = (statusIndex + 1) % statusList.size
-                val currentStatus = statusList[statusIndex]
-
+                val currentStatus = statusList[0]
                 tvStatus.text = "⚠️ Detecto una anomalía: ${getString(currentStatus.issueStringId)}"
                 tvResolution.visibility = View.VISIBLE
-                tvResolution.text = "Acción Recomendada: ${getString(currentStatus.resolutionStringId)}"
+                tvResolution.text = "Acción: Ve al Gemelo Digital y activa -> ${getString(currentStatus.resolutionStringId)}"
             } else {
                 tvStatus.text = "Todo parece en orden. El cultivo está asimilando nutrientes correctamente."
                 tvResolution.visibility = View.GONE

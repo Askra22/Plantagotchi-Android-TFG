@@ -19,34 +19,49 @@
         android:textSize="20sp"
         android:text="@string/txtCharacterList"/>
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayout"
+    <RadioGroup
+        android:id="@+id/rgFilter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
         app:layout_constraintTop_toBottomOf="@id/tvCharacterList"
-        android:layout_marginTop="10dp"
         android:layout_marginHorizontal="20dp"
-        android:background="@android:color/transparent"
-        app:tabIndicatorColor="@color/title"
-        app:tabSelectedTextColor="@color/title"
-        app:tabTextColor="@color/white">
+        android:layout_marginTop="15dp"
+        android:background="@drawable/background_round"
+        android:backgroundTint="@color/white"
+        android:padding="5dp">
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
+        <RadioButton
+            android:id="@+id/rbActive"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Activos" />
+            android:layout_weight="1"
+            android:text="Activos"
+            android:checked="true"
+            android:button="@null"
+            android:gravity="center"
+            android:textColor="@color/title"
+            android:textStyle="bold"
+            android:padding="10dp"/>
 
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
+        <RadioButton
+            android:id="@+id/rbHistory"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Histórico" />
-    </com.google.android.material.tabs.TabLayout>
+            android:layout_weight="1"
+            android:text="Histórico"
+            android:button="@null"
+            android:gravity="center"
+            android:textColor="@color/title"
+            android:textStyle="bold"
+            android:padding="10dp"/>
+    </RadioGroup>
 
     <ListView
         android:id="@+id/lvCharacters"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/tabLayout"
+        app:layout_constraintTop_toBottomOf="@id/rgFilter"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_margin="25dp"
         android:divider="@android:color/transparent"

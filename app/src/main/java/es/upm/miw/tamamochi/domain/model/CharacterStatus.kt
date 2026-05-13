@@ -6,19 +6,20 @@ import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement
 enum class CharacterStatus(
     @JvmField val issueStringId: Int,
     @JvmField val resolutionStringId: Int,
-    @JvmField val lifeDrainPerMinute: Double
+    @JvmField val lifeDrainPerMinute: Double,
+    @JvmField val actuatorCommand: String
 ) {
-    WARN_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 0.2),
-    WARN_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 0.2),
-    WARN_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.1),
-    WARN_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.1),
+    WARN_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 0.2, "calefactor_on"),
+    WARN_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 0.2, "ventilador_on"),
+    WARN_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.1, "extractor_on"),
+    WARN_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.1, "humidificador_on"),
 
-    CRIT_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 1.0),
-    CRIT_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 1.0),
-    CRIT_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.8),
-    CRIT_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.8),
-    CRIT_LIGHT(R.string.issueLightTooBright, R.string.resolutionLightTooBright, 0.5),
-    CRIT_CO2(R.string.issueCo2TooHigh, R.string.resolutionCo2TooHigh, 1.2);
+    CRIT_COLD(R.string.issueTempTooLow, R.string.resolutionTempTooLow, 1.0, "calefactor_on"),
+    CRIT_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 1.0, "ventilador_on"),
+    CRIT_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.8, "extractor_on"),
+    CRIT_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.8, "humidificador_on"),
+    CRIT_LIGHT(R.string.issueLightTooBright, R.string.resolutionLightTooBright, 0.5, "bajar_luz"),
+    CRIT_CO2(R.string.issueCo2TooHigh, R.string.resolutionCo2TooHigh, 1.2, "ventilador_on");
 
     companion object {
         @JvmStatic

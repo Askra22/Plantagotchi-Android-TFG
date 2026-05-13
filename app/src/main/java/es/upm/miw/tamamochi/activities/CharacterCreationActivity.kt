@@ -1,6 +1,7 @@
 package es.upm.miw.tamamochi.activities
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +13,7 @@ import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -21,12 +23,22 @@ import es.upm.miw.tamamochi.R
 import es.upm.miw.tamamochi.domain.model.Character
 import es.upm.miw.tamamochi.domain.model.CharacterType
 import es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+import es.upm.miw.tamamochi.domain.model.pojos.measurements.ActuatorCommand
 import es.upm.miw.tamamochi.domain.repositories.CharacterRepository
+import es.upm.miw.tamamochi.domain.services.device.ISpikeRESTAPIService
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import java.util.Date
 
 class CharacterCreationActivity : Fragment() {
     private var tamamochiViewModel: TamamochiViewModel? = null
     private var characterTypeIndex = 0
+    private var allCharacters: List<Character> = listOf()
 
     private lateinit var spinnerPreset: Spinner
     private lateinit var rgBalda: RadioGroup
@@ -51,6 +63,17 @@ class CharacterCreationActivity : Fragment() {
     private lateinit var switchN: SwitchMaterial
     private lateinit var switchP: SwitchMaterial
     private lateinit var switchK: SwitchMaterial
+
+    private val actionApi: ISpikeRESTAPIService by lazy {
+        val interceptor = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
+        val client = OkHttpClient.Builder().addInterceptor(interceptor).build()
+        Retrofit.Builder()
+            .client(client)
+            .baseUrl("http://10.0.2.2:8000/api/plugins/telemetry/DEVICE/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ISpikeRESTAPIService::class.java)
+    }
 
     data class PresetData(
         val minTemp: Float, val maxTemp: Float, val warnMinTemp: Float, val warnMaxTemp: Float,
@@ -115,6 +138,15 @@ class CharacterCreationActivity : Fragment() {
         setupSwitches()
         setCharacterInSelector(characterTypeIndex)
         setButtonListeners(view)
+
+        autoFillSliders(CharacterType.values()[characterTypeIndex])
+
+        val currentUser = tamamochiViewModel?.currentUser
+        if (currentUser != null) {
+            CharacterRepository.getInstance().findByUid(currentUser.uid).observe(viewLifecycleOwner) { characters ->
+                allCharacters = characters as? List<Character> ?: emptyList()
+            }
+        }
     }
 
     private fun setupSpinner() {
@@ -136,32 +168,32 @@ class CharacterCreationActivity : Fragment() {
     }
 
     private fun autoFillSliders(type: CharacterType) {
-        val preset = presetDataMap[type]
-        if (preset != null) {
-            switchTemp.isChecked = true
-            sliderTemp.setValues(preset.minTemp, preset.maxTemp)
+        val defaultPreset = PresetData(20f, 25f, 15f, 30f, 50f, 70f, 40f, 80f, 400f, 800f, 300f, 1000f, 400f, 800f, 350f, 1000f, 5.5f, 6.5f, 5.0f, 7.0f, 150f, 50f, 200f)
+        val preset = presetDataMap[type] ?: defaultPreset
 
-            switchPh.isChecked = true
-            sliderPh.setValues(preset.minPh, preset.maxPh)
+        switchTemp.isChecked = true
+        sliderTemp.setValues(preset.minTemp, preset.maxTemp)
 
-            switchHumidity.isChecked = true
-            sliderHumidity.setValues(preset.minHum, preset.maxHum)
+        switchPh.isChecked = true
+        sliderPh.setValues(preset.minPh, preset.maxPh)
 
-            switchLight.isChecked = true
-            sliderLight.setValues(preset.minLight, preset.maxLight)
+        switchHumidity.isChecked = true
+        sliderHumidity.setValues(preset.minHum, preset.maxHum)
 
-            switchCo2.isChecked = true
-            sliderCo2.setValues(preset.minCo2, preset.maxCo2)
+        switchLight.isChecked = true
+        sliderLight.setValues(preset.minLight, preset.maxLight)
 
-            switchN.isChecked = true
-            sliderN.setValues((preset.n - 10f).coerceAtLeast(0f), preset.n + 10f)
+        switchCo2.isChecked = true
+        sliderCo2.setValues(preset.minCo2, preset.maxCo2)
 
-            switchP.isChecked = true
-            sliderP.setValues((preset.p - 5f).coerceAtLeast(0f), preset.p + 5f)
+        switchN.isChecked = true
+        sliderN.setValues((preset.n - 10f).coerceAtLeast(0f), preset.n + 10f)
 
-            switchK.isChecked = true
-            sliderK.setValues((preset.k - 10f).coerceAtLeast(0f), preset.k + 10f)
-        }
+        switchP.isChecked = true
+        sliderP.setValues((preset.p - 5f).coerceAtLeast(0f), preset.p + 5f)
+
+        switchK.isChecked = true
+        sliderK.setValues((preset.k - 10f).coerceAtLeast(0f), preset.k + 10f)
     }
 
     private fun setupSwitches() {
@@ -194,55 +226,77 @@ class CharacterCreationActivity : Fragment() {
         view.findViewById<Button>(R.id.selectNextButton).setOnClickListener { manageSelectionIndex(++characterTypeIndex) }
         view.findViewById<Button>(R.id.selectPrevButton).setOnClickListener { manageSelectionIndex(--characterTypeIndex) }
         view.findViewById<Button>(R.id.createButton).setOnClickListener {
-            createCharacter()
+            attemptCreateCharacter()
+        }
+    }
+
+    private fun attemptCreateCharacter() {
+        val baldaSeleccionada = when (rgBalda.checkedRadioButtonId) {
+            R.id.rbBalda1 -> "balda_1"
+            R.id.rbBalda2 -> "balda_2"
+            R.id.rbBalda3 -> "balda_3"
+            else -> "balda_1"
+        }
+
+        val isBaldaOccupied = allCharacters.any { it.baldaId == baldaSeleccionada && it.alive == true }
+
+        if (isBaldaOccupied) {
+            Toast.makeText(
+                requireContext(),
+                "¡Esa balda ya está ocupada por un cultivo activo!",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            val tipoCultivo = CharacterType.values()[characterTypeIndex].name
+            val command = ActuatorCommand(baldaSeleccionada, "set_cultivo", null, tipoCultivo)
+
+            actionApi.sendActuatorCommand("test", command)?.enqueue(object : Callback<Any> {
+                override fun onResponse(call: Call<Any>, response: Response<Any>) {}
+                override fun onFailure(call: Call<Any>, t: Throwable) {}
+            })
+
+            createCharacter(baldaSeleccionada)
             findNavController().navigate(R.id.gameMainFragment)
         }
     }
 
-    private fun createCharacter() {
+    private fun createCharacter(baldaSeleccionada: String) {
         val user = tamamochiViewModel?.currentUser
         if (user != null) {
             val selectedType = CharacterType.values()[characterTypeIndex]
             val currentPreset = presetDataMap[selectedType]
 
-            val baldaSeleccionada = when (rgBalda.checkedRadioButtonId) {
-                R.id.rbBalda1 -> "balda_1"
-                R.id.rbBalda2 -> "balda_2"
-                R.id.rbBalda3 -> "balda_3"
-                else -> "balda_1"
-            }
-
-            val tempMin = if (switchTemp.isChecked) sliderTemp.values[0] else null
-            val tempMax = if (switchTemp.isChecked) sliderTemp.values[1] else null
+            val tempMin = if (switchTemp.isChecked && sliderTemp.values.isNotEmpty()) sliderTemp.values[0] else null
+            val tempMax = if (switchTemp.isChecked && sliderTemp.values.size > 1) sliderTemp.values[1] else tempMin
             val warnTempMin = if (tempMin != null) (currentPreset?.warnMinTemp ?: (tempMin - 3f)) else null
             val warnTempMax = if (tempMax != null) (currentPreset?.warnMaxTemp ?: (tempMax + 3f)) else null
 
-            val phMin = if (switchPh.isChecked) sliderPh.values[0] else null
-            val phMax = if (switchPh.isChecked) sliderPh.values[1] else null
+            val phMin = if (switchPh.isChecked && sliderPh.values.isNotEmpty()) sliderPh.values[0] else null
+            val phMax = if (switchPh.isChecked && sliderPh.values.size > 1) sliderPh.values[1] else phMin
             val warnPhMin = if (phMin != null) (currentPreset?.warnMinPh ?: (phMin - 0.5f)) else null
             val warnPhMax = if (phMax != null) (currentPreset?.warnMaxPh ?: (phMax + 0.5f)) else null
 
-            val humMin = if (switchHumidity.isChecked) sliderHumidity.values[0] else null
-            val humMax = if (switchHumidity.isChecked) sliderHumidity.values[1] else null
+            val humMin = if (switchHumidity.isChecked && sliderHumidity.values.isNotEmpty()) sliderHumidity.values[0] else null
+            val humMax = if (switchHumidity.isChecked && sliderHumidity.values.size > 1) sliderHumidity.values[1] else humMin
             val warnHumMin = if (humMin != null) (currentPreset?.warnMinHum ?: (humMin - 10f)) else null
             val warnHumMax = if (humMax != null) (currentPreset?.warnMaxHum ?: (humMax + 10f)) else null
 
-            val lightMin = if (switchLight.isChecked) sliderLight.values[0] else null
-            val lightMax = if (switchLight.isChecked) sliderLight.values[1] else null
+            val lightMin = if (switchLight.isChecked && sliderLight.values.isNotEmpty()) sliderLight.values[0] else null
+            val lightMax = if (switchLight.isChecked && sliderLight.values.size > 1) sliderLight.values[1] else lightMin
             val warnLightMin = if (lightMin != null) (currentPreset?.warnMinLight ?: (lightMin - 500f)) else null
             val warnLightMax = if (lightMax != null) (currentPreset?.warnMaxLight ?: (lightMax + 500f)) else null
 
-            val co2Min = if (switchCo2.isChecked) sliderCo2.values[0] else null
-            val co2Max = if (switchCo2.isChecked) sliderCo2.values[1] else null
+            val co2Min = if (switchCo2.isChecked && sliderCo2.values.isNotEmpty()) sliderCo2.values[0] else null
+            val co2Max = if (switchCo2.isChecked && sliderCo2.values.size > 1) sliderCo2.values[1] else co2Min
             val warnCo2Min = if (co2Min != null) (currentPreset?.warnMinCo2 ?: (co2Min - 50f)) else null
             val warnCo2Max = if (co2Max != null) (currentPreset?.warnMaxCo2 ?: (co2Max + 200f)) else null
 
-            val nMin = if (switchN.isChecked) sliderN.values[0] else null
-            val nMax = if (switchN.isChecked) sliderN.values[1] else null
-            val pMin = if (switchP.isChecked) sliderP.values[0] else null
-            val pMax = if (switchP.isChecked) sliderP.values[1] else null
-            val kMin = if (switchK.isChecked) sliderK.values[0] else null
-            val kMax = if (switchK.isChecked) sliderK.values[1] else null
+            val nMin = if (switchN.isChecked && sliderN.values.isNotEmpty()) sliderN.values[0] else null
+            val nMax = if (switchN.isChecked && sliderN.values.size > 1) sliderN.values[1] else nMin
+            val pMin = if (switchP.isChecked && sliderP.values.isNotEmpty()) sliderP.values[0] else null
+            val pMax = if (switchP.isChecked && sliderP.values.size > 1) sliderP.values[1] else pMin
+            val kMin = if (switchK.isChecked && sliderK.values.isNotEmpty()) sliderK.values[0] else null
+            val kMax = if (switchK.isChecked && sliderK.values.size > 1) sliderK.values[1] else kMin
 
             val character = Character(
                 selectedType,

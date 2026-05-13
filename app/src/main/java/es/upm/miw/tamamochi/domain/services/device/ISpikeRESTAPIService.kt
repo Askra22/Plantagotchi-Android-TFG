@@ -1,5 +1,6 @@
 package es.upm.miw.tamamochi.domain.services.device
 
+import es.upm.miw.tamamochi.domain.model.pojos.measurements.ActuatorCommand
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.AuthorizationBearer
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.Credentials
 import es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement
@@ -19,6 +20,12 @@ interface ISpikeRESTAPIService {
     fun getLastTelemetry(
         @Path("deviceid") deviceId: String?
     ): Call<Map<String, Measurement>?>?
+
+    @POST("{deviceid}/actuators")
+    fun sendActuatorCommand(
+        @Path("deviceid") deviceId: String?,
+        @Body command: ActuatorCommand
+    ): Call<Any>?
 
     @GET("{deviceid}/values/timeseries")
     fun getTelemetries(

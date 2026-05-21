@@ -18,4 +18,9 @@
         android:id="@+id/characterListFragment"
         android:name="es.upm.miw.tamamochi.activities.CharacterListActivity"
         android:label="Catalog" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="es.upm.miw.tamamochi.activities.SettingsFragment"
+        android:label="Settings" />
 </navigation>

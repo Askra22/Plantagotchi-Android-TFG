@@ -2,10 +2,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:animateLayoutChanges="true"
     android:background="@drawable/background_round"
-    android:backgroundTint="@color/title_light">
+    android:backgroundTint="@color/colorPrimaryContainer"
+    android:elevation="2dp">
 
     <LinearLayout
         android:id="@+id/cardHeader"
@@ -17,40 +19,44 @@
             android:id="@+id/ivCharacterImg"
             android:layout_width="80dp"
             android:layout_height="80dp"
-            android:layout_margin="13dp"
+            android:layout_margin="15dp"
             android:background="@drawable/background_round"
-            android:backgroundTint="@color/white"/>
+            android:backgroundTint="@color/white"
+            android:padding="5dp"/>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="3"
-            android:layout_margin="13dp"
-            android:orientation="vertical">
+            android:layout_marginVertical="15dp"
+            android:layout_marginEnd="15dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical">
+
             <TextView
                 android:id="@+id/tvCharacterName"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:textColor="@color/title"
+                android:layout_height="wrap_content"
+                android:textColor="@color/organic_sage_dark"
                 android:fontFamily="@font/bakso_sapi"
-                android:textSize="20sp"/>
+                android:textSize="22sp"/>
+
             <TextView
                 android:id="@+id/tvCharacterType"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:textColor="@color/title"
-                android:fontFamily="@font/bakso_sapi"
-                android:textSize="11sp"/>
+                android:layout_height="wrap_content"
+                android:textColor="@color/organic_sage_dark"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="13sp"/>
+
             <TextView
                 android:id="@+id/tvCharacterBirthDate"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:textColor="@color/title"
-                android:fontFamily="@font/bakso_sapi"
-                android:textSize="11sp"/>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/organic_slate_blue_tertiary"
+                android:fontFamily="sans-serif"
+                android:textSize="12sp"/>
         </LinearLayout>
     </LinearLayout>
 
@@ -63,23 +69,30 @@
         android:paddingBottom="20dp"
         android:visibility="gone">
 
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/white" android:layout_marginBottom="10dp"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/white"
+            android:layout_marginVertical="10dp"/>
 
-        <TextView android:id="@+id/tvParamTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp"/>
-        <TextView android:id="@+id/tvParamPh" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp"/>
-        <TextView android:id="@+id/tvParamHum" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp"/>
-        <TextView android:id="@+id/tvParamLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp"/>
-        <TextView android:id="@+id/tvParamCo2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp"/>
-        <TextView android:id="@+id/tvParamNpk" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/title" android:fontFamily="@font/bakso_sapi" android:textSize="12sp" android:layout_marginTop="5dp" android:textStyle="bold"/>
+        <TextView android:id="@+id/tvParamTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_slate_blue_tertiary" android:fontFamily="sans-serif" android:textSize="13sp"/>
+        <TextView android:id="@+id/tvParamPh" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_slate_blue_tertiary" android:fontFamily="sans-serif" android:textSize="13sp" android:layout_marginTop="3dp"/>
+        <TextView android:id="@+id/tvParamHum" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_slate_blue_tertiary" android:fontFamily="sans-serif" android:textSize="13sp" android:layout_marginTop="3dp"/>
+        <TextView android:id="@+id/tvParamLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_slate_blue_tertiary" android:fontFamily="sans-serif" android:textSize="13sp" android:layout_marginTop="3dp"/>
+        <TextView android:id="@+id/tvParamCo2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_slate_blue_tertiary" android:fontFamily="sans-serif" android:textSize="13sp" android:layout_marginTop="3dp"/>
+
+        <TextView android:id="@+id/tvParamNpk" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/organic_terracotta_main" android:fontFamily="sans-serif-medium" android:textSize="13sp" android:layout_marginTop="8dp"/>
 
         <Button
             android:id="@+id/btnMonitor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
-            android:backgroundTint="@color/purple_500"
+            android:backgroundTint="@color/colorPrimary"
             android:fontFamily="@font/bakso_sapi"
-            android:text="Monitorizar Cultivo"
-            android:textColor="@color/white" />
+            android:textSize="16sp"
+            android:text="@string/txtMonitorCrop"
+            android:textColor="@color/white"
+            app:cornerRadius="10dp"/>
     </LinearLayout>
 </LinearLayout>

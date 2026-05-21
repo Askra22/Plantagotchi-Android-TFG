@@ -243,7 +243,7 @@ class CharacterCreationActivity : Fragment() {
         if (isBaldaOccupied) {
             Toast.makeText(
                 requireContext(),
-                "¡Esa balda ya está ocupada por un cultivo activo!",
+                getString(R.string.toastShelfOccupied),
                 Toast.LENGTH_SHORT
             ).show()
         } else {

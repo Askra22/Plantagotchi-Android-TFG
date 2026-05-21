@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
@@ -106,21 +107,30 @@ class TamamochiNotificationManager : LifecycleService() {
 
     override fun onDestroy() {
         super.onDestroy()
-        val broadcastIntent = Intent(this, ServiceRestarter::class.java).apply {
-            action = "restartservice"
-        }
-        sendBroadcast(broadcastIntent)
+        // ELIMINADO EL ENVÍO DEL BROADCAST RESTARTER PARA PREVENIR CRASHES EN ANDROID 12+
     }
 
     private fun setupListeners() {
         tamamochiViewModel?.characterStatusList?.observe(this) { characterStatusList ->
-            characterStatusList?.forEach { statusItem ->
-                nBuilder?.setContentText(getString(statusItem.issueStringId))
+            if (!characterStatusList.isNullOrEmpty()) {
+                // CORRECCIÓN: Agrupar todas las alertas en un solo mensaje para no sobrescribir la notificación
+                val allIssuesText = characterStatusList.joinToString(separator = "\n") { statusItem ->
+                    getString(statusItem.issueStringId)
+                }
+
+                val titleText = if (characterStatusList.size > 1) "Múltiples alertas detectadas" else getString(characterStatusList.first().issueStringId)
+
+                nBuilder?.apply {
+                    setContentText(titleText)
+                    setStyle(NotificationCompat.BigTextStyle().bigText(allIssuesText))
+                }
+
                 nBuilder?.build()?.let { notification ->
                     notification.flags = notification.flags or Notification.FLAG_ONLY_ALERT_ONCE
                     try {
                         nm?.notify(NOTIFICATION_ID, notification)
                     } catch (ignored: SecurityException) {
+                        Log.e("NotifManager", "Falta permiso de notificaciones")
                     }
                 }
             }

@@ -1,48 +1,104 @@
 <resources>
-    <string name="app_name">Tamamochi</string>
-    <string name="issueTempTooLow">The ambient temperature is too low.</string>
-    <string name="resolutionTempTooLow">Please turn the heater on or find a warmer place to stay.</string>
-    <string name="issueTempTooHigh">The ambient temperature is too high.</string>
-    <string name="resolutionTempTooHigh">Please open the window, turn the heater off or find a colder place to stay.</string>
-    <string name="issueHumidityTooHigh">The humidity is too high.</string>
-    <string name="resolutionHumidityTooHigh">Please use a dehumidifier or find a dryer place to stay.</string>
-    <string name="issueHumidityTooLow">The humidity is too low.</string>
-    <string name="resolutionHumidityTooLow">Please use a humidifier or find a wetter place to stay.</string>
-    <string name="issueAirPressureTooLow">The pressure of the air is too low.</string>
-    <string name="resolutionAirPressureTooLow">Please don\'t stay in a high spot for too long.</string>
-    <string name="issueAirPressureTooHigh">The pressure of the air is too high.</string>
-    <string name="resolutionAirPressureTooHigh">Please find a lower spot to stay.</string>
-    <string name="issueCo2TooHigh">The amount of CO2 in the air is too high.</string>
-    <string name="resolutionCo2TooHigh">Please open a window or find a spot with fresher air.</string>
-    <string name="issueLightTooBright">The light is too bright.</string>
-    <string name="resolutionLightTooBright">Dim the lights or find a darker spot to stay.</string>
-    <string name="txtNotifAssistanceNeededTitle">Your Tamamochi needs your assistance</string>
-    <string name="txtNotifAssistanceNeededText">Open the application to check your Tamamochi\'s status</string>
-    <string name="txtAppRunningInBackground">The application is running in background</string>
-    <string name="altUserIcon">User Icon</string>
-    <string name="txtPlay">Play</string>
-    <string name="txtLoginRegister">Sign In / Sign Up</string>
-    <string name="welcomeMessage">Welcome</string>
-    <string name="txtCharacterSelect">Select your character</string>
-    <string name="txtCharacterType">Character Type</string>
-    <string name="txtCharacterName">Character Name:</string>
-    <string name="txtCreateCharacter">Create</string>
-    <string name="txtCharacterOk">Your character is in perfect condition!</string>
-    <string name="default_name">Character Name</string>
-    <string name="default_age">0 Days</string>
-    <string name="txtDays">Days</string>
-    <string name="statusPageSeparator">of</string>
-    <string name="temperature">Temperature:</string>
-    <string name="humidity">"Humidity: "</string>
-    <string name="light">"Light: "</string>
-    <string name="co2">"CO2: "</string>
-    <string name="txtCharacterDead">Your Tamamochi died...</string>
-    <string name="txtClickToRestart">Click here to create a new character.</string>
-    <string name="txtOverwriteCharacterAlertDialogTitle">Create new character</string>
-    <string name="txtOverwriteCharacterAlertDialogQuestion">Creating a new character might overwerite the current one. ¿Are you sure you want to do it?</string>
-    <string name="txtOverwriteCharacterAlertDialogAffirmative">Yes</string>
-    <string name="txtOverwriteCharacterAlertDialogNegative">No</string>
-    <string name="txtCreate">Create character</string>
-    <string name="txtCharacterList">Your Characters</string>
-    <string name="txtCharacterListBtn">Character List</string>
+    <string name="app_name">Plantagotchi</string>
+    <string name="txtLoginRegister">Iniciar Sesión / Registro</string>
+    <string name="welcomeMessage">Bienvenido</string>
+    <string name="altUserIcon">Icono de Usuario</string>
+    <string name="txtAppRunningInBackground">La monitorización está en segundo plano</string>
+    <string name="txtUnknownUser">Usuario Desconocido</string>
+
+    <string name="txtPlay">Dashboard</string>
+    <string name="txtCreate">Añadir Cultivo</string>
+    <string name="txtCharacterListBtn">Catálogo</string>
+
+    <string name="txtCharacterSelect">Selecciona tu cultivo</string>
+    <string name="txtCharacterType">Tipo de Planta</string>
+    <string name="txtCharacterName">Identificador del cultivo:</string>
+    <string name="txtCreateCharacter">Iniciar Monitorización</string>
+    <string name="default_name">Nombre de Planta</string>
+
+    <string name="default_age">0 Días</string>
+    <string name="txtDays">Días</string>
+    <string name="statusPageSeparator">de</string>
+    <string name="temperature">Temperatura:</string>
+    <string name="humidity">Humedad Aire:</string>
+    <string name="light">Iluminación:</string>
+    <string name="co2">Nivel CO2:</string>
+
+    <string name="txtCharacterOk">Rendimiento del cultivo al 100%.</string>
+    <string name="txtCharacterDead">El ciclo del cultivo ha finalizado por caída de rendimiento.</string>
+    <string name="txtClickToRestart">Pulsa aquí para registrar un nuevo ciclo.</string>
+
+    <string name="txtNotifAssistanceNeededTitle">¡Alerta de rendimiento hidropónico!</string>
+    <string name="txtNotifAssistanceNeededText">Abre el panel de control para ajustar los parámetros.</string>
+
+    <string name="issueTempTooLow">La temperatura ambiente ha caído del umbral de rendimiento.</string>
+    <string name="resolutionTempTooLow">Riesgo de parada metabólica. Activa los calefactores.</string>
+    <string name="issueTempTooHigh">La temperatura ambiente excede el límite operativo.</string>
+    <string name="resolutionTempTooHigh">Alerta de estrés térmico. Activa la extracción de aire.</string>
+
+    <string name="issueHumidityTooHigh">Humedad en aire en niveles críticos.</string>
+    <string name="resolutionHumidityTooHigh">Riesgo de merma de producción. Aumenta la ventilación.</string>
+    <string name="issueHumidityTooLow">Déficit hídrico detectado en el ambiente.</string>
+    <string name="resolutionHumidityTooLow">Riesgo de deshidratación celular. Revisa el flujo de agua.</string>
+
+    <string name="issueLightTooBright">Saturación lumínica detectada.</string>
+    <string name="resolutionLightTooBright">Apaga el panel LED principal.</string>
+    <string name="issueCo2TooHigh">Niveles de CO2 fuera del rango de seguridad.</string>
+    <string name="resolutionCo2TooHigh">Renueva el aire del armario inmediatamente.</string>
+
+    <string name="txtOverwriteCharacterAlertDialogTitle">Reemplazar cultivo activo</string>
+    <string name="txtOverwriteCharacterAlertDialogQuestion">Iniciar un nuevo registro sobreescribirá los datos de telemetría del cultivo actual. ¿Estás seguro?</string>
+    <string name="txtOverwriteCharacterAlertDialogAffirmative">Sí, sobreescribir</string>
+    <string name="txtOverwriteCharacterAlertDialogNegative">Cancelar</string>
+
+    <string name="dialogDeleteCropTitle">Purgar Registro</string>
+    <string name="dialogDeleteCropMessage">¿Estás seguro de que quieres eliminar a %1$s permanentemente? Esto purgará toda su telemetría en la base de datos.</string>
+    <string name="dialogDeleteConfirm">Purgar</string>
+    <string name="toastCropDeleted">Registro de cultivo eliminado.</string>
+    <string name="toastHistoricCropError">No puedes modificar los parámetros de un registro histórico.</string>
+
+    <string name="txtFilterActive">En Curso</string>
+    <string name="txtFilterHistory">Histórico</string>
+    <string name="txtCharacterList">Base de Datos de Cultivos</string>
+    <string name="txtMonitorCrop">Monitorizar Parámetros</string>
+
+    <string name="txtShelfLocation">Ubicación en el armario (Balda):</string>
+    <string name="txtShelf1">Balda 1</string>
+    <string name="txtShelf2">Balda 2</string>
+    <string name="txtShelf3">Balda 3</string>
+    <string name="txtParamsToMonitor">Parámetros a Monitorizar</string>
+
+    <string name="txtParamTempRange">Temperatura (10°C - 40°C)</string>
+    <string name="txtParamPhRange">Nivel de pH (0 - 14)</string>
+    <string name="txtParamHumRange">Humedad Óptima (0% - 100%)</string>
+    <string name="txtParamLightRange">Iluminación (0 - 20000 Lux)</string>
+    <string name="txtParamCo2Range">CO2 (400 - 2000 ppm)</string>
+    <string name="txtParamNRange">Nitrógeno - N (0 - 300 ppm)</string>
+    <string name="txtParamPRange">Fósforo - P (0 - 150 ppm)</string>
+    <string name="txtParamKRange">Potasio - K (0 - 350 ppm)</string>
+
+    <string name="titleTelemetry">TELEMETRÍA AMBIENTAL</string>
+    <string name="titleChemical">PARÁMETROS QUÍMICOS (NPK)</string>
+    <string name="txtCultivationAssistant">💡 Asistente de Operaciones</string>
+    <string name="txtDefaultStatus">Monitorizando telemetría en tiempo real...</string>
+
+    <string name="txtSyncing">Sincronizando telemetría...</string>
+    <string name="txtSearchingCrop">Escaneando armario hidropónico...</string>
+    <string name="txtNoActiveCrop">Sin Cultivo Activo</string>
+    <string name="txtZeroDays">0 DÍAS</string>
+    <string name="txtNoCropDetected">No se detecta flujo de datos. Inicia un nuevo registro.</string>
+    <string name="txtGoToCreate">Ir a Registro de Cultivo</string>
+    <string name="txtAnomalyDetected">⚠️ Desviación detectada: %1$s</string>
+    <string name="txtActionRequired">Acción en Gemelo Digital: %1$s</string>
+    <string name="txtAllGood">Parámetros óptimos. Rendimiento al máximo.</string>
+
+    <string name="txtSettingsTitle">Ajustes del Sistema</string>
+    <string name="txtLinkedAccount">Cuenta Operador</string>
+    <string name="txtLoading">Cargando datos...</string>
+    <string name="txtAppLanguage">Idioma de Interfaz</string>
+    <string name="txtNotifications">Notificaciones Push</string>
+    <string name="txtTimeSpeedDev">Acelerador de Simulación (Dev)</string>
+    <string name="txtLogout">Cerrar Sesión</string>
+
+    <string name="toastShelfOccupied">¡Esa balda ya está ocupada por un cultivo en curso!</string>
 </resources>

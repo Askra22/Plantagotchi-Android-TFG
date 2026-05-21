@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">Plantagotchi</string>
+    <string name="txtLoginRegister">Sign In / Sign Up</string>
+    <string name="welcomeMessage">Welcome</string>
+    <string name="altUserIcon">User Icon</string>
+    <string name="txtAppRunningInBackground">Monitoring is running in background</string>
+    <string name="txtUnknownUser">Unknown User</string>
+
+    <string name="txtPlay">Dashboard</string>
+    <string name="txtCreate">Add Crop</string>
+    <string name="txtCharacterListBtn">Catalog</string>
+
+    <string name="txtCharacterSelect">Select your crop</string>
+    <string name="txtCharacterType">Plant Type</string>
+    <string name="txtCharacterName">Crop Identifier:</string>
+    <string name="txtCreateCharacter">Start Monitoring</string>
+    <string name="default_name">Plant Name</string>
+
+    <string name="default_age">0 Days</string>
+    <string name="txtDays">Days</string>
+    <string name="statusPageSeparator">of</string>
+    <string name="temperature">Temperature:</string>
+    <string name="humidity">Air Humidity:</string>
+    <string name="light">Lighting:</string>
+    <string name="co2">CO2 Level:</string>
+
+    <string name="txtCharacterOk">Crop performance at 100%.</string>
+    <string name="txtCharacterDead">The crop cycle has ended due to a performance drop.</string>
+    <string name="txtClickToRestart">Click here to register a new cycle.</string>
+
+    <string name="txtNotifAssistanceNeededTitle">Hydroponic performance alert!</string>
+    <string name="txtNotifAssistanceNeededText">Open the control panel to adjust parameters.</string>
+
+    <string name="issueTempTooLow">Ambient temperature has dropped below the performance threshold.</string>
+    <string name="resolutionTempTooLow">Risk of metabolic halt. Turn on the heaters.</string>
+    <string name="issueTempTooHigh">Ambient temperature exceeds the operational limit.</string>
+    <string name="resolutionTempTooHigh">Heat stress alert. Activate air extraction.</string>
+
+    <string name="issueHumidityTooHigh">Air humidity at critical levels.</string>
+    <string name="resolutionHumidityTooHigh">Yield loss risk. Increase ventilation.</string>
+    <string name="issueHumidityTooLow">Water deficit detected in the environment.</string>
+    <string name="resolutionHumidityTooLow">Risk of cellular dehydration. Check water flow.</string>
+
+    <string name="issueLightTooBright">Light saturation detected.</string>
+    <string name="resolutionLightTooBright">Turn off the main LED panel.</string>
+    <string name="issueCo2TooHigh">CO2 levels outside the safety range.</string>
+    <string name="resolutionCo2TooHigh">Renew the cabinet air immediately.</string>
+
+    <string name="txtOverwriteCharacterAlertDialogTitle">Replace active crop</string>
+    <string name="txtOverwriteCharacterAlertDialogQuestion">Starting a new record will overwrite current crop telemetry data. Are you sure?</string>
+    <string name="txtOverwriteCharacterAlertDialogAffirmative">Yes, overwrite</string>
+    <string name="txtOverwriteCharacterAlertDialogNegative">Cancel</string>
+
+    <string name="dialogDeleteCropTitle">Purge Record</string>
+    <string name="dialogDeleteCropMessage">Are you sure you want to permanently delete %1$s? This will purge all its telemetry in the database.</string>
+    <string name="dialogDeleteConfirm">Purge</string>
+    <string name="toastCropDeleted">Crop record deleted.</string>
+    <string name="toastHistoricCropError">You cannot modify parameters of a historic record.</string>
+
+    <string name="txtFilterActive">Ongoing</string>
+    <string name="txtFilterHistory">Historic</string>
+    <string name="txtCharacterList">Crop Database</string>
+    <string name="txtMonitorCrop">Monitor Parameters</string>
+
+    <string name="txtShelfLocation">Cabinet Location (Shelf):</string>
+    <string name="txtShelf1">Shelf 1</string>
+    <string name="txtShelf2">Shelf 2</string>
+    <string name="txtShelf3">Shelf 3</string>
+    <string name="txtParamsToMonitor">Parameters to Monitor</string>
+
+    <string name="txtParamTempRange">Temperature (10°C - 40°C)</string>
+    <string name="txtParamPhRange">pH Level (0 - 14)</string>
+    <string name="txtParamHumRange">Optimal Humidity (0% - 100%)</string>
+    <string name="txtParamLightRange">Lighting (0 - 20000 Lux)</string>
+    <string name="txtParamCo2Range">CO2 (400 - 2000 ppm)</string>
+    <string name="txtParamNRange">Nitrogen - N (0 - 300 ppm)</string>
+    <string name="txtParamPRange">Phosphorus - P (0 - 150 ppm)</string>
+    <string name="txtParamKRange">Potassium - K (0 - 350 ppm)</string>
+
+    <string name="titleTelemetry">ENVIRONMENTAL TELEMETRY</string>
+    <string name="titleChemical">CHEMICAL PARAMETERS (NPK)</string>
+    <string name="txtCultivationAssistant">💡 Operations Assistant</string>
+    <string name="txtDefaultStatus">Monitoring real-time telemetry...</string>
+
+    <string name="txtSyncing">Syncing telemetry...</string>
+    <string name="txtSearchingCrop">Scanning hydroponic cabinet...</string>
+    <string name="txtNoActiveCrop">No Active Crop</string>
+    <string name="txtZeroDays">0 DAYS</string>
+    <string name="txtNoCropDetected">No data flow detected. Start a new record.</string>
+    <string name="txtGoToCreate">Go to Crop Registration</string>
+    <string name="txtAnomalyDetected">⚠️ Deviation detected: %1$s</string>
+    <string name="txtActionRequired">Digital Twin Action: %1$s</string>
+    <string name="txtAllGood">Optimal parameters. Maximum performance.</string>
+
+    <string name="txtSettingsTitle">System Settings</string>
+    <string name="txtLinkedAccount">Operator Account</string>
+    <string name="txtLoading">Loading data...</string>
+    <string name="txtAppLanguage">Interface Language</string>
+    <string name="txtNotifications">Push Notifications</string>
+    <string name="txtTimeSpeedDev">Simulation Accelerator (Dev)</string>
+    <string name="txtLogout">Log Out</string>
+
+    <string name="toastShelfOccupied">That shelf is already occupied by an ongoing crop!</string>
+</resources>

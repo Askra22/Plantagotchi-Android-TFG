@@ -77,23 +77,23 @@ class CharacterListActivity : Fragment() {
                 tamamochiViewModel?.setCharacter(selectedCharacter)
                 findNavController().navigate(R.id.gameMainFragment)
             } else {
-                Toast.makeText(context, "No puedes jugar con un cultivo histórico", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(R.string.toastHistoricCropError), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun showDeleteDialog(character: Character) {
         AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar Cultivo")
-            .setMessage("¿Estás seguro de que quieres eliminar a ${character.characterName} permanentemente? Esto borrará toda su telemetría asociada.")
-            .setPositiveButton("Eliminar") { _, _ ->
+            .setTitle(getString(R.string.dialogDeleteCropTitle))
+            .setMessage(getString(R.string.dialogDeleteCropMessage, character.characterName))
+            .setPositiveButton(getString(R.string.dialogDeleteConfirm)) { _, _ ->
                 val currentUser = tamamochiViewModel?.currentUser
                 if (currentUser != null && character.characterId != null) {
                     characterRepository?.deleteCharacter(character.characterId!!, currentUser.uid)
-                    Toast.makeText(context, "Cultivo eliminado", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.toastCropDeleted), Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.txtOverwriteCharacterAlertDialogNegative), null)
             .show()
     }
 }

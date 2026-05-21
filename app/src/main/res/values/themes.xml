@@ -1,20 +1,34 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Theme.Tamamochi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/purple_500</item>
-        <!-- Customize your theme here. -->
-        <item name="android:windowBackground">@drawable/menu_background</item>
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/organic_sage_dark</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+
+        <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorSecondaryVariant">@color/organic_terracotta_dark</item>
+        <item name="colorOnSecondary">@color/colorOnSecondary</item>
+
+        <item name="colorError">@color/colorError</item>
+        <item name="colorOnError">@color/colorOnError</item>
+
+        <item name="android:statusBarColor">@color/colorPrimary</item>
+
+        <item name="android:windowBackground">@color/colorBackground</item>
     </style>
+
     <style name="BottomNavActiveText" parent="TextAppearance.AppCompat.Caption">
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Theme_PlantagotchiAuth" parent="FirebaseUI">
+        <item name="colorPrimary">@color/organic_sage_main</item>
+        <item name="colorPrimaryDark">@color/organic_sage_dark</item>
+        <item name="colorAccent">@color/organic_terracotta_main</item>
+        <item name="colorButtonNormal">@color/organic_sage_main</item>
+        <item name="colorControlNormal">@color/organic_slate_blue_tertiary</item>
+        <item name="colorControlActivated">@color/organic_sage_main</item>
+        <item name="colorControlHighlight">@color/organic_sage_light</item>
+        <item name="android:windowBackground">@color/organic_off_white_background</item>
+        <item name="android:textColorPrimary">@color/organic_asphalt_text_main</item>
     </style>
 </resources>

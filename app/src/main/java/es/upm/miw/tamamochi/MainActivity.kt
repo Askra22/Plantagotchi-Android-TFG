@@ -28,13 +28,14 @@ import es.upm.miw.tamamochi.domain.services.PrefsManager
 import es.upm.miw.tamamochi.domain.services.ServiceRestarter
 import es.upm.miw.tamamochi.domain.services.TamamochiNotificationManager
 import es.upm.miw.tamamochi.domain.services.TamamochiPollingService
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private var mAuth: FirebaseAuth? = null
 
-    // UI Elements
+    // Vistas de UI
+    private var loginContainer: View? = null // Contenedor global del login
     private var loginButton: Button? = null
-    private var txtTitle: TextView? = null
     private var bottomNavigation: BottomNavigationView? = null
     private var navHostFragmentView: View? = null
 
@@ -45,6 +46,13 @@ class MainActivity : AppCompatActivity() {
     var playerCharacter: Character? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val prefs = PrefsManager(this)
+        val locale = Locale(prefs.appLanguage)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -58,21 +66,19 @@ class MainActivity : AppCompatActivity() {
                 onSignInResult(result)
             }
         }
-        val prefs = PrefsManager(this)
         Character.setTimeMultiplier(prefs.timeMultiplier)
         tamamochiViewModel = TamamochiViewModel.getInstance()
         characterRepository = CharacterRepository.getInstance()
     }
 
     private fun instantiateLayoutItems() {
+        loginContainer = findViewById(R.id.loginContainer) // Referencia al contenedor completo
         loginButton = findViewById(R.id.loginButton)
-        txtTitle = findViewById(R.id.txtTitle)
         bottomNavigation = findViewById(R.id.bottom_navigation)
         navHostFragmentView = findViewById(R.id.nav_host_fragment)
     }
 
     private fun setupNavigation() {
-        // Enlaza la barra de navegación con el NavController
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
         bottomNavigation?.setupWithNavController(navController)
@@ -92,10 +98,15 @@ class MainActivity : AppCompatActivity() {
                 EmailBuilder().build(),
                 GoogleBuilder().build()
             )
+
+            // AQUÍ INYECTAMOS TU TEMA PERSONALIZADO A FIREBASE UI
             val signInIntent = AuthUI.getInstance()
                 .createSignInIntentBuilder()
                 .setAvailableProviders(providers)
+                .setTheme(R.style.Theme_PlantagotchiAuth)
+                // .setLogo(R.drawable.tu_logo) // Descomenta esto si tienes un icono del TFG en tu carpeta res/drawable
                 .build()
+
             signInLauncher!!.launch(signInIntent)
         }
     }
@@ -143,9 +154,8 @@ class MainActivity : AppCompatActivity() {
         if (currentUser != null) {
             tamamochiViewModel?.currentUser = currentUser
 
-            // Ocultar Login, Mostrar App
-            loginButton?.visibility = View.GONE
-            txtTitle?.visibility = View.GONE
+            loginContainer?.visibility = View.GONE
+
             navHostFragmentView?.visibility = View.VISIBLE
             bottomNavigation?.visibility = View.VISIBLE
 
@@ -161,9 +171,9 @@ class MainActivity : AppCompatActivity() {
                 playerCharacter = character
             }
         } else {
-            // Mostrar Login, Ocultar App
-            loginButton?.visibility = View.VISIBLE
-            txtTitle?.visibility = View.VISIBLE
+            // Mostramos el login y ocultamos la app principal
+            loginContainer?.visibility = View.VISIBLE
+
             navHostFragmentView?.visibility = View.GONE
             bottomNavigation?.visibility = View.GONE
         }

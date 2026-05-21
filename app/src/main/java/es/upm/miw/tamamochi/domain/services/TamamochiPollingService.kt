@@ -40,10 +40,24 @@ class TamamochiPollingService : LifecycleService() {
     private var handler: Handler? = null
 
     private val httpClient: OkHttpClient by lazy {
-        val interceptor = HttpLoggingInterceptor().apply {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
-        OkHttpClient.Builder().addInterceptor(interceptor).build()
+
+        val authInterceptor = okhttp3.Interceptor { chain ->
+            val originalRequest = chain.request()
+            val requestBuilder = originalRequest.newBuilder()
+            token?.let {
+                requestBuilder.header("Authorization", it)
+            }
+
+            chain.proceed(requestBuilder.build())
+        }
+
+        OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .addInterceptor(authInterceptor) // Añadimos el inyector del token
+            .build()
     }
 
     private val authApi: ISpikeRESTAPIService by lazy {
@@ -196,36 +210,34 @@ class TamamochiPollingService : LifecycleService() {
         if (currentChar.alive == true) {
             val characterAge = CharacterAge.getCharacterAge(currentChar.characterBirthDate)
 
-            // Si llega a la edad máxima, forzamos la muerte.
             if (characterAge == CharacterAge.DEAD) {
                 currentChar.life = 0
                 currentChar.alive = false
-                // ACTUALIZACIÓN DIRECTA AL REPOSITORIO
                 CharacterRepository.getInstance().saveCharacter(currentChar, currentUser.uid)
-                // Y actualizamos la UI
-                tamamochiViewModel?.setCharacter(currentChar)
+                Handler(Looper.getMainLooper()).post {
+                    tamamochiViewModel?.setCharacter(currentChar)
+                }
                 return
             }
 
             var currentLifeDouble = (currentChar.life ?: 100).toDouble()
 
             for (status in characterStatusList) {
-                // El daño se multiplica por el factor de la edad (ej: un bebé pierde 2x corazones)
-                currentLifeDouble -= (status.lifeDrainPerMinute * characterAge.drainMultiplier)
+                val drainPerTick = status.lifeDrainPerMinute / 6.0
+                currentLifeDouble -= (drainPerTick * characterAge.drainMultiplier)
             }
 
-            // Cura progresiva si no hay anomalías y no tiene la vida a tope
             if (characterStatusList.isEmpty() && currentLifeDouble < 100) {
-                currentLifeDouble += 1.5
+                currentLifeDouble += 0.25
             }
 
-            // Comprobación de límites (0-100)
             if (currentLifeDouble <= 0) {
                 currentLifeDouble = 0.0
                 currentChar.alive = false
             } else if (currentLifeDouble > 100) {
                 currentLifeDouble = 100.0
             }
+
             val newLifeInt = currentLifeDouble.toInt()
             if (newLifeInt != currentChar.life || currentChar.alive == false) {
                 currentChar.life = newLifeInt

@@ -1,19 +1,21 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Theme.Tamamochi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/purple_500</item>
-        <!-- Customize your theme here. -->
-        <item name="android:windowBackground">@drawable/menu_background</item>
+        <item name="colorPrimary">@color/organic_sage_light</item>
+        <item name="colorPrimaryVariant">@color/organic_sage_main</item>
+        <item name="colorOnPrimary">@color/organic_asphalt_text_main</item>
+
+        <item name="colorSecondary">@color/organic_terracotta_light</item>
+        <item name="colorSecondaryVariant">@color/organic_terracotta_main</item>
+        <item name="colorOnSecondary">@color/organic_asphalt_text_main</item>
+
+        <item name="colorError">@color/colorError</item>
+        <item name="colorOnError">@color/colorOnError</item>
+
+        <item name="android:statusBarColor">@color/organic_asphalt_text_main</item>
+
+        <item name="android:windowBackground">@color/organic_asphalt_text_main</item>
     </style>
+
     <style name="BottomNavActiveText" parent="TextAppearance.AppCompat.Caption">
         <item name="android:textStyle">bold</item>
     </style>

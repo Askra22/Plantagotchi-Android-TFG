@@ -41,8 +41,8 @@ class GameMainActivity : Fragment() {
 
         tamamochiViewModel = TamamochiViewModel.getInstance()
 
-        view.findViewById<TextView>(R.id.tvCharacterName).text = "Sincronizando..."
-        view.findViewById<TextView>(R.id.tvStatus).text = "Buscando cultivo en el armario..."
+        view.findViewById<TextView>(R.id.tvCharacterName).text = getString(R.string.txtSyncing)
+        view.findViewById<TextView>(R.id.tvStatus).text = getString(R.string.txtSearchingCrop)
         view.findViewById<TextView>(R.id.tvResolution).visibility = View.GONE
 
         tamamochiViewModel?.character?.observe(viewLifecycleOwner) { newCharacter ->
@@ -50,14 +50,14 @@ class GameMainActivity : Fragment() {
             if (newCharacter != null) {
                 initializeCharacter(view)
             } else {
-                view.findViewById<TextView>(R.id.tvCharacterName).text = "Sin Cultivo Activo"
-                view.findViewById<TextView>(R.id.tvCharacterAge).text = "0 DÍAS"
-                view.findViewById<TextView>(R.id.tvStatus).text = "No se ha detectado ningún cultivo activo."
+                view.findViewById<TextView>(R.id.tvCharacterName).text = getString(R.string.txtNoActiveCrop)
+                view.findViewById<TextView>(R.id.tvCharacterAge).text = getString(R.string.txtZeroDays)
+                view.findViewById<TextView>(R.id.tvStatus).text = getString(R.string.txtNoCropDetected)
                 view.findViewById<TextView>(R.id.tvResolution).visibility = View.VISIBLE
-                view.findViewById<TextView>(R.id.tvResolution).text = "Ir a Crear Cultivo"
+                view.findViewById<TextView>(R.id.tvResolution).text = getString(R.string.txtGoToCreate)
                 updateRPGHearts(view, 0)
 
-                view.findViewById<LinearLayout>(R.id.statusLayout).setOnClickListener {
+                view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.statusCard).setOnClickListener {
                     findNavController().navigate(R.id.characterCreationFragment)
                 }
             }
@@ -85,14 +85,6 @@ class GameMainActivity : Fragment() {
 
         tamamochiViewModel?.internalEnvironment?.observe(viewLifecycleOwner) { environment ->
             if (environment != null) updateInternalEnvironmentData(view, environment)
-        }
-
-        tamamochiViewModel?.externalEvironment?.observe(viewLifecycleOwner) { externalWeather ->
-            externalWeather?.weather?.firstOrNull()?.icon?.let { icon ->
-                val ivWeatherIcon = view.findViewById<ImageView>(R.id.weatherIcon)
-                val iconUrl = "$WEATHER_ICON_URL$icon$WEATHER_ICON_FORMAT"
-                Picasso.get().load(iconUrl).into(ivWeatherIcon)
-            }
         }
     }
 
@@ -172,11 +164,11 @@ class GameMainActivity : Fragment() {
             val statusList = characterStatusList
             if (!statusList.isNullOrEmpty()) {
                 val currentStatus = statusList[0]
-                tvStatus.text = "⚠️ Detecto una anomalía: ${getString(currentStatus.issueStringId)}"
+                tvStatus.text = getString(R.string.txtAnomalyDetected, getString(currentStatus.issueStringId))
                 tvResolution.visibility = View.VISIBLE
-                tvResolution.text = "Acción: Ve al Gemelo Digital y activa -> ${getString(currentStatus.resolutionStringId)}"
+                tvResolution.text = getString(R.string.txtActionRequired, getString(currentStatus.resolutionStringId))
             } else {
-                tvStatus.text = "Todo parece en orden. El cultivo está asimilando nutrientes correctamente."
+                tvStatus.text = getString(R.string.txtAllGood)
                 tvResolution.visibility = View.GONE
             }
         }

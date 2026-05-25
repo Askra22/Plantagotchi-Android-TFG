@@ -1,66 +1,70 @@
-<resources>
-    <string name="app_name">Plantagotchi</string>
-    <string name="txtLoginRegister">Sign In / Sign Up</string>
-    <string name="welcomeMessage">Welcome</string>
-    <string name="altUserIcon">User Icon</string>
-    <string name="txtAppRunningInBackground">Monitoring is running in background</string>
-    <string name="txtUnknownUser">Unknown User</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
+    <string name="app_name">Plantagotchi</string>
+    <string name="txtAppSubtitle">Hydroponic Control</string>
+    <string name="welcomeMessage">Welcome</string>
+    <string name="txtLoginRegister">Sign In / Sign Up</string>
+    <string name="altUserIcon">User Icon</string>
+    <string name="txtUnknownUser">Unknown User</string>
     <string name="txtPlay">Dashboard</string>
     <string name="txtCreate">Add Crop</string>
     <string name="txtCharacterListBtn">Catalog</string>
 
-    <string name="txtCharacterSelect">Select your crop</string>
-    <string name="txtCharacterType">Plant Type</string>
-    <string name="txtCharacterName">Crop Identifier:</string>
-    <string name="txtCreateCharacter">Start Monitoring</string>
-    <string name="default_name">Plant Name</string>
+    <string name="txtCropHealth">Crop Health</string>
+    <string name="titleTelemetry">ENVIRONMENTAL TELEMETRY</string>
+    <string name="titleChemical">CHEMICAL PARAMETERS (NPK)</string>
 
-    <string name="default_age">0 Days</string>
-    <string name="txtDays">Days</string>
-    <string name="statusPageSeparator">of</string>
+    <string name="txtTelemetryTemp">🌡️ Temperature</string>
+    <string name="txtTelemetryHum">💧 Humidity</string>
+    <string name="txtTelemetryLight">☀️ Light</string>
+    <string name="txtTelemetryCo2">☁️ CO2</string>
+    <string name="txtTelemetryPh">🧪 pH</string>
+    <string name="txtTelemetryNpk">🧬 NPK</string>
+
     <string name="temperature">Temperature:</string>
     <string name="humidity">Air Humidity:</string>
     <string name="light">Lighting:</string>
     <string name="co2">CO2 Level:</string>
+    <string name="txtCultivationAssistant">💡 Operations Assistant</string>
 
+    <string name="txtShortTemp">Temp</string>
+    <string name="txtShortHum">Hum</string>
+    <string name="txtShortLight">Light</string>
+    <string name="txtShortCo2">CO2</string>
+    <string name="txtShortPh">pH</string>
+    <string name="txtShortN">N (ppm)</string>
+    <string name="txtShortP">P (ppm)</string>
+    <string name="txtShortK">K (ppm)</string>
+
+    <string name="default_name">Plant Name</string>
+    <string name="default_age">0 Days</string>
+    <string name="txtDays">Days</string>
+    <string name="txtZeroDays">0 DAYS</string>
+    <string name="statusPageSeparator">of</string>
+
+    <string name="txtSyncing">Syncing telemetry...</string>
+    <string name="txtSearchingCrop">Scanning hydroponic cabinet...</string>
+    <string name="txtDefaultStatus">Monitoring real-time telemetry...</string>
+    <string name="txtAppRunningInBackground">Monitoring is running in background</string>
+
+    <string name="txtAllGood">Optimal parameters. Maximum performance.</string>
     <string name="txtCharacterOk">Crop performance at 100%.</string>
     <string name="txtCharacterDead">The crop cycle has ended due to a performance drop.</string>
     <string name="txtClickToRestart">Click here to register a new cycle.</string>
 
-    <string name="txtNotifAssistanceNeededTitle">Hydroponic performance alert!</string>
-    <string name="txtNotifAssistanceNeededText">Open the control panel to adjust parameters.</string>
+    <string name="txtNoActiveCrop">No Active Crop</string>
+    <string name="txtNoCropDetected">No data flow detected. Start a new record.</string>
+    <string name="txtGoToCreate">Go to Crop Registration</string>
 
-    <string name="issueTempTooLow">Ambient temperature has dropped below the performance threshold.</string>
-    <string name="resolutionTempTooLow">Risk of metabolic halt. Turn on the heaters.</string>
-    <string name="issueTempTooHigh">Ambient temperature exceeds the operational limit.</string>
-    <string name="resolutionTempTooHigh">Heat stress alert. Activate air extraction.</string>
+    <string name="txtConfigNewCrop">Configure New Crop</string>
+    <string name="txtCharacterSelect">Select your crop</string>
+    <string name="txtCharacterType">Plant Type</string>
+    <string name="txtCharacterName">Crop Identifier:</string>
+    <string name="txtCreateCharacter">Start Monitoring</string>
 
-    <string name="issueHumidityTooHigh">Air humidity at critical levels.</string>
-    <string name="resolutionHumidityTooHigh">Yield loss risk. Increase ventilation.</string>
-    <string name="issueHumidityTooLow">Water deficit detected in the environment.</string>
-    <string name="resolutionHumidityTooLow">Risk of cellular dehydration. Check water flow.</string>
-
-    <string name="issueLightTooBright">Light saturation detected.</string>
-    <string name="resolutionLightTooBright">Turn off the main LED panel.</string>
-    <string name="issueCo2TooHigh">CO2 levels outside the safety range.</string>
-    <string name="resolutionCo2TooHigh">Renew the cabinet air immediately.</string>
-
-    <string name="txtOverwriteCharacterAlertDialogTitle">Replace active crop</string>
-    <string name="txtOverwriteCharacterAlertDialogQuestion">Starting a new record will overwrite current crop telemetry data. Are you sure?</string>
-    <string name="txtOverwriteCharacterAlertDialogAffirmative">Yes, overwrite</string>
-    <string name="txtOverwriteCharacterAlertDialogNegative">Cancel</string>
-
-    <string name="dialogDeleteCropTitle">Purge Record</string>
-    <string name="dialogDeleteCropMessage">Are you sure you want to permanently delete %1$s? This will purge all its telemetry in the database.</string>
-    <string name="dialogDeleteConfirm">Purge</string>
-    <string name="toastCropDeleted">Crop record deleted.</string>
-    <string name="toastHistoricCropError">You cannot modify parameters of a historic record.</string>
-
-    <string name="txtFilterActive">Ongoing</string>
-    <string name="txtFilterHistory">Historic</string>
-    <string name="txtCharacterList">Crop Database</string>
-    <string name="txtMonitorCrop">Monitor Parameters</string>
+    <string name="txtStep1Identity">1. Identity</string>
+    <string name="txtStep2Location">2. IoT Location</string>
+    <string name="txtStep3Params">3. Parameters</string>
 
     <string name="txtShelfLocation">Cabinet Location (Shelf):</string>
     <string name="txtShelf1">Shelf 1</string>
@@ -77,20 +81,52 @@
     <string name="txtParamPRange">Phosphorus - P (0 - 150 ppm)</string>
     <string name="txtParamKRange">Potassium - K (0 - 350 ppm)</string>
 
-    <string name="titleTelemetry">ENVIRONMENTAL TELEMETRY</string>
-    <string name="titleChemical">CHEMICAL PARAMETERS (NPK)</string>
-    <string name="txtCultivationAssistant">💡 Operations Assistant</string>
-    <string name="txtDefaultStatus">Monitoring real-time telemetry...</string>
+    <string name="txtCharacterList">Crop Database</string>
+    <string name="txtFilterActive">Ongoing</string>
+    <string name="txtFilterHistory">Historic</string>
+    <string name="txtMonitorCrop">Monitor Parameters</string>
+    <string name="txtLocationPrefix">Location: %1$s</string>
+    <string name="txtLocationUnknown">Location: -</string>
 
-    <string name="txtSyncing">Syncing telemetry...</string>
-    <string name="txtSearchingCrop">Scanning hydroponic cabinet...</string>
-    <string name="txtNoActiveCrop">No Active Crop</string>
-    <string name="txtZeroDays">0 DAYS</string>
-    <string name="txtNoCropDetected">No data flow detected. Start a new record.</string>
-    <string name="txtGoToCreate">Go to Crop Registration</string>
+    <string name="txtOverwriteCharacterAlertDialogTitle">Replace active crop</string>
+    <string name="txtOverwriteCharacterAlertDialogQuestion">Starting a new record will overwrite current crop telemetry data. Are you sure?</string>
+    <string name="txtOverwriteCharacterAlertDialogAffirmative">Yes, overwrite</string>
+    <string name="txtOverwriteCharacterAlertDialogNegative">Cancel</string>
+
+    <string name="dialogDeleteCropTitle">Purge Record</string>
+    <string name="dialogDeleteCropMessage">Are you sure you want to permanently delete %1$s? This will purge all its telemetry in the database.</string>
+    <string name="dialogDeleteConfirm">Purge</string>
+
+    <string name="txtUnderstood">Understood</string>
+    <string name="toastCropDeleted">Crop record deleted.</string>
+    <string name="toastHistoricCropError">You cannot modify parameters of a historic record.</string>
+    <string name="toastShelfOccupied">That shelf is already occupied by an ongoing crop!</string>
+
+    <string name="txtNotifAssistanceNeededTitle">Hydroponic performance alert!</string>
+    <string name="txtNotifAssistanceNeededText">Open the control panel to adjust parameters.</string>
+
     <string name="txtAnomalyDetected">⚠️ Deviation detected: %1$s</string>
     <string name="txtActionRequired">Digital Twin Action: %1$s</string>
-    <string name="txtAllGood">Optimal parameters. Maximum performance.</string>
+
+    <string name="issueTempTooLow">Ambient temperature has dropped below the performance threshold.</string>
+    <string name="resolutionTempTooLow">Risk of metabolic halt. Turn on the heaters.</string>
+    <string name="issueTempTooHigh">Ambient temperature exceeds the operational limit.</string>
+    <string name="resolutionTempTooHigh">Heat stress alert. Activate air extraction.</string>
+
+    <string name="issueHumidityTooHigh">Air humidity at critical levels.</string>
+    <string name="resolutionHumidityTooHigh">Yield loss risk. Increase ventilation.</string>
+    <string name="issueHumidityTooLow">Water deficit detected in the environment.</string>
+    <string name="resolutionHumidityTooLow">Risk of cellular dehydration. Check water flow.</string>
+
+    <string name="issueLightTooBright">Light saturation detected.</string>
+    <string name="resolutionLightTooBright">Turn off the main LED panel.</string>
+    <string name="issueCo2TooHigh">CO2 levels outside the safety range.</string>
+    <string name="resolutionCo2TooHigh">Renew the cabinet air immediately.</string>
+
+    <string name="txtCropLostAlert">⚠️ Crop Lost</string>
+    <string name="txtCropLostTitle">Crop Lost</string>
+    <string name="txtCropLostReason">Critical conditions destroyed the crop.</string>
+    <string name="txtCropLostMessage">The crop has died due to extreme conditions. Start a new monitoring session from the menu.</string>
 
     <string name="txtSettingsTitle">System Settings</string>
     <string name="txtLinkedAccount">Operator Account</string>
@@ -99,44 +135,14 @@
     <string name="txtNotifications">Push Notifications</string>
     <string name="txtTimeSpeedDev">Simulation Accelerator (Dev)</string>
     <string name="txtLogout">Log Out</string>
+    <string name="txtLangSpanish">Spanish</string>
+    <string name="txtLangEnglish">English</string>
 
-    <string name="toastShelfOccupied">That shelf is already occupied by an ongoing crop!</string>
-    <string name="txtAppSubtitle">Hydroponic Control</string>
-
-    <string name="txtConfigNewCrop">Configure New Crop</string>
-    <string name="txtStep1Identity">1. Identity</string>
-    <string name="txtStep2Location">2. IoT Location</string>
-    <string name="txtStep3Params">3. Parameters</string>
-    <string name="txtShortTemp">Temp</string>
-    <string name="txtShortHum">Hum</string>
-    <string name="txtShortLight">Light</string>
-    <string name="txtShortCo2">CO2</string>
-    <string name="txtShortN">N (ppm)</string>
-    <string name="txtShortP">P (ppm)</string>
-    <string name="txtShortK">K (ppm)</string>
-
-    <string name="txtCropHealth">Crop Health</string>
-    <string name="txtTelemetryTemp">🌡️ Temperature</string>
-    <string name="txtTelemetryHum">💧 Humidity</string>
-    <string name="txtTelemetryLight">☀️ Light</string>
-    <string name="txtTelemetryCo2">☁️ CO2</string>
-    <string name="txtTelemetryPh">🧪 pH</string>
-    <string name="txtTelemetryNpk">🧬 NPK</string>
-
-    <string name="txtLocationPrefix">Location: %1$s</string>
-    <string name="txtLocationUnknown">Location: -</string>
     <string name="format_alert">⚠️ %1$s</string>
-
     <string name="format_temp">%1$s °C</string>
     <string name="format_hum">%1$s%%</string>
     <string name="format_light">%1$s Lux</string>
     <string name="format_co2">%1$s ppm</string>
     <string name="format_npk">%1$s-%2$s-%3$s</string>
-    <string name="txtShortPh">pH</string>
 
-    <string name="txtCropLostAlert">⚠️ Crop Lost</string>
-    <string name="txtCropLostReason">Critical conditions destroyed the crop.</string>
-    <string name="txtCropLostTitle">Crop Lost</string>
-    <string name="txtCropLostMessage">The crop has died due to extreme conditions. Start a new monitoring session from the menu.</string>
-    <string name="txtUnderstood">Understood</string>
 </resources>

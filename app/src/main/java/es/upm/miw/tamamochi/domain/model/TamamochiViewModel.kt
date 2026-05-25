@@ -10,11 +10,7 @@ import java.io.Serializable
 
 class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
-    private var characterRepository: CharacterRepository = CharacterRepository.getInstance()
-
-    // Cambiado a MutableLiveData para evitar que Firebase sobrescriba la selección manual
     val character: MutableLiveData<Character?> = MutableLiveData()
-
     var characterStatusList: MutableLiveData<MutableList<CharacterStatus>> = MutableLiveData()
     var internalEnvironment: MutableLiveData<Measurement?> = MutableLiveData()
     var externalEvironment: MutableLiveData<ExternalWeather?> = MutableLiveData()
@@ -23,13 +19,6 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
     fun setCharacter(newCharacter: Character) {
         this.character.value = newCharacter
-    }
-
-
-    fun updateCharacterToDB(characterToSave: Character) {
-        currentUser?.uid?.let { uid ->
-            characterRepository.saveCharacter(characterToSave, uid)
-        }
     }
 
     fun setCharacterStatus(statusList: MutableList<CharacterStatus>) {
@@ -49,10 +38,7 @@ class TamamochiViewModel private constructor() : ViewModel(), Serializable {
 
         @JvmStatic
         fun getInstance(): TamamochiViewModel {
-            if (instance == null) {
-                instance = TamamochiViewModel()
-            }
-            return instance!!
+            return instance ?: TamamochiViewModel().also { instance = it }
         }
     }
 }

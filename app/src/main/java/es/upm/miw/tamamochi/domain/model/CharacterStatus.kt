@@ -13,8 +13,6 @@ enum class CharacterStatus(
     WARN_HOT(R.string.issueTempTooHigh, R.string.resolutionTempTooHigh, 0.2, "ventilador_on"),
     WARN_HUMID(R.string.issueHumidityTooHigh, R.string.resolutionHumidityTooHigh, 0.1, "extractor_on"),
     WARN_DRY(R.string.issueHumidityTooLow, R.string.resolutionHumidityTooLow, 0.1, "humidificador_on"),
-
-    // Alertas tempranas añadidas para escalabilidad de daño
     WARN_LIGHT(R.string.issueLightTooBright, R.string.resolutionLightTooBright, 0.2, "bajar_luz"),
     WARN_CO2(R.string.issueCo2TooHigh, R.string.resolutionCo2TooHigh, 0.3, "ventilador_on"),
 
@@ -32,13 +30,11 @@ enum class CharacterStatus(
 
             if (character == null) return statusList
 
-            // 0. Extracción segura de telemetría
             val temp = measurement.temperature?.firstOrNull()?.value?.toDoubleOrNull() ?: 21.0
             val hum = measurement.humidity?.firstOrNull()?.value?.toDoubleOrNull() ?: 50.0
             val light = measurement.light?.firstOrNull()?.value?.toDoubleOrNull() ?: 500.0
             val co2 = measurement.co2?.firstOrNull()?.value?.toDoubleOrNull() ?: 400.0
 
-            // 1. EVALUACIÓN DE TEMPERATURA
             val minTemp = character.minTemp?.toDouble() ?: 18.0
             val maxTemp = character.maxTemp?.toDouble() ?: 25.0
             val warnMinTemp = character.warnMinTemp?.toDouble() ?: (minTemp - 3.0)
@@ -49,7 +45,6 @@ enum class CharacterStatus(
             else if (temp > warnMaxTemp) statusList.add(CRIT_HOT)
             else if (temp > maxTemp) statusList.add(WARN_HOT)
 
-            // 2. EVALUACIÓN DE HUMEDAD
             val minHum = character.minHumidity?.toDouble() ?: 40.0
             val maxHum = character.maxHumidity?.toDouble() ?: 70.0
             val warnMinHum = character.warnMinHumidity?.toDouble() ?: (minHum - 10.0)
@@ -60,14 +55,12 @@ enum class CharacterStatus(
             else if (hum > warnMaxHum) statusList.add(CRIT_HUMID)
             else if (hum > maxHum) statusList.add(WARN_HUMID)
 
-            // 3. EVALUACIÓN DE LUZ (Corregido)
             val maxLight = character.maxLight?.toDouble() ?: 1100.0
             val warnMaxLight = character.warnMaxLight?.toDouble() ?: (maxLight + 300.0)
 
             if (light > warnMaxLight) statusList.add(CRIT_LIGHT)
             else if (light > maxLight) statusList.add(WARN_LIGHT)
 
-            // 4. EVALUACIÓN DE CO2 (Corregido)
             val maxCo2 = character.maxCo2?.toDouble() ?: 1200.0
             val warnMaxCo2 = character.warnMaxCo2?.toDouble() ?: (maxCo2 + 200.0)
 

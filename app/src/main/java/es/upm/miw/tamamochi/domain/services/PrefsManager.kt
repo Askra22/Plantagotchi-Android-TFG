@@ -4,14 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class PrefsManager(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    companion object {
-        private const val PREFS_NAME = "tamamochi_prefs"
-        private const val KEY_TIME_MULTIPLIER = "time_multiplier"
-        private const val KEY_NOTIFS_ENABLED = "notifs_enabled"
-        private const val KEY_APP_LANGUAGE = "app_language"
-    }
+    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     var timeMultiplier: Long
         get() = prefs.getLong(KEY_TIME_MULTIPLIER, 9L)
@@ -27,5 +21,12 @@ class PrefsManager(context: Context) {
 
     fun clear() {
         prefs.edit().clear().apply()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "tamamochi_prefs"
+        private const val KEY_TIME_MULTIPLIER = "time_multiplier"
+        private const val KEY_NOTIFS_ENABLED = "notifs_enabled"
+        private const val KEY_APP_LANGUAGE = "app_language"
     }
 }

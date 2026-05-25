@@ -68,7 +68,7 @@ class CharacterCreationActivity : Fragment() {
         val client = OkHttpClient.Builder().addInterceptor(interceptor).build()
         Retrofit.Builder()
             .client(client)
-            .baseUrl("http://10.0.2.2:8000/api/plugins/telemetry/DEVICE/")
+            .baseUrl(API_BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ISpikeRESTAPIService::class.java)
@@ -166,33 +166,41 @@ class CharacterCreationActivity : Fragment() {
         }
     }
 
+    private fun safeSetSliderValues(slider: RangeSlider, min: Float, max: Float) {
+        val safeMin = min.coerceAtLeast(slider.valueFrom)
+        val safeMax = max.coerceAtMost(slider.valueTo).coerceAtLeast(safeMin)
+        if (safeMin <= safeMax) {
+            slider.setValues(safeMin, safeMax)
+        }
+    }
+
     private fun autoFillSliders(type: CharacterType) {
         val defaultPreset = PresetData(20f, 25f, 15f, 30f, 50f, 70f, 40f, 80f, 400f, 800f, 300f, 1000f, 400f, 800f, 350f, 1000f, 5.5f, 6.5f, 5.0f, 7.0f, 150f, 50f, 200f)
         val preset = presetDataMap[type] ?: defaultPreset
 
         switchTemp.isChecked = true
-        sliderTemp.setValues(preset.minTemp, preset.maxTemp)
+        safeSetSliderValues(sliderTemp, preset.minTemp, preset.maxTemp)
 
         switchPh.isChecked = true
-        sliderPh.setValues(preset.minPh, preset.maxPh)
+        safeSetSliderValues(sliderPh, preset.minPh, preset.maxPh)
 
         switchHumidity.isChecked = true
-        sliderHumidity.setValues(preset.minHum, preset.maxHum)
+        safeSetSliderValues(sliderHumidity, preset.minHum, preset.maxHum)
 
         switchLight.isChecked = true
-        sliderLight.setValues(preset.minLight, preset.maxLight)
+        safeSetSliderValues(sliderLight, preset.minLight, preset.maxLight)
 
         switchCo2.isChecked = true
-        sliderCo2.setValues(preset.minCo2, preset.maxCo2)
+        safeSetSliderValues(sliderCo2, preset.minCo2, preset.maxCo2)
 
         switchN.isChecked = true
-        sliderN.setValues((preset.n - 10f).coerceAtLeast(0f), preset.n + 10f)
+        safeSetSliderValues(sliderN, (preset.n - 10f).coerceAtLeast(0f), preset.n + 10f)
 
         switchP.isChecked = true
-        sliderP.setValues((preset.p - 5f).coerceAtLeast(0f), preset.p + 5f)
+        safeSetSliderValues(sliderP, (preset.p - 5f).coerceAtLeast(0f), preset.p + 5f)
 
         switchK.isChecked = true
-        sliderK.setValues((preset.k - 10f).coerceAtLeast(0f), preset.k + 10f)
+        safeSetSliderValues(sliderK, (preset.k - 10f).coerceAtLeast(0f), preset.k + 10f)
     }
 
     private fun setupSwitches() {
@@ -249,7 +257,7 @@ class CharacterCreationActivity : Fragment() {
             val tipoCultivo = CharacterType.values()[characterTypeIndex].name
             val command = ActuatorCommand(baldaSeleccionada, "set_cultivo", null, tipoCultivo)
 
-            actionApi.sendActuatorCommand("test", command)?.enqueue(object : Callback<Any> {
+            actionApi.sendActuatorCommand(DEVICE_ID, command)?.enqueue(object : Callback<Any> {
                 override fun onResponse(call: Call<Any>, response: Response<Any>) {}
                 override fun onFailure(call: Call<Any>, t: Throwable) {}
             })
@@ -322,5 +330,10 @@ class CharacterCreationActivity : Fragment() {
         spinnerPreset.setSelection(characterTypeIndex)
         setCharacterInSelector(characterTypeIndex)
         autoFillSliders(CharacterType.values()[characterTypeIndex])
+    }
+
+    companion object {
+        private const val API_BASE_URL = "http://10.0.2.2:8000/api/plugins/telemetry/DEVICE/"
+        private const val DEVICE_ID = "test"
     }
 }

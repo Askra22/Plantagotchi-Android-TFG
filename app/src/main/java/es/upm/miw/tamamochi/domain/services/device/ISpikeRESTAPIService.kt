@@ -14,8 +14,12 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ISpikeRESTAPIService {
+
     @POST("login")
-    fun postAuthorizationBearer(@Body credentials: Credentials?): Call<AuthorizationBearer?>?
+    fun postAuthorizationBearer(
+        @Body credentials: Credentials?
+    ): Call<AuthorizationBearer?>?
+
     @GET("{deviceid}")
     fun getLastTelemetry(
         @Path("deviceid") deviceId: String?

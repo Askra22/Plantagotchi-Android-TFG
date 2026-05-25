@@ -23,6 +23,7 @@ class CharacterListActivity : Fragment() {
     private var tamamochiViewModel: TamamochiViewModel? = null
     private var allCharacters: List<Character> = listOf()
     private var showActive: Boolean = true
+    private lateinit var lvCharacters: ListView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -38,18 +39,18 @@ class CharacterListActivity : Fragment() {
         characterRepository = CharacterRepository.getInstance()
 
         val currentUser: FirebaseUser? = tamamochiViewModel?.currentUser
-        val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
+        lvCharacters = view.findViewById(R.id.lvCharacters)
         val rgFilter = view.findViewById<RadioGroup>(R.id.rgFilter)
 
-        rgFilter?.setOnCheckedChangeListener { _, checkedId ->
+        rgFilter.setOnCheckedChangeListener { _, checkedId ->
             showActive = (checkedId == R.id.rbActive)
-            updateList(view)
+            updateList()
         }
 
         if (currentUser != null) {
             characterRepository?.findByUid(currentUser.uid)?.observe(viewLifecycleOwner) { characters ->
                 allCharacters = characters as? List<Character> ?: emptyList()
-                updateList(view)
+                updateList()
             }
         }
 
@@ -60,8 +61,8 @@ class CharacterListActivity : Fragment() {
         }
     }
 
-    private fun updateList(view: View) {
-        val lvCharacters = view.findViewById<ListView>(R.id.lvCharacters)
+    private fun updateList() {
+        if (!::lvCharacters.isInitialized) return
 
         val filteredList = if (showActive) {
             allCharacters.filter { it.alive == true }
@@ -88,9 +89,11 @@ class CharacterListActivity : Fragment() {
             .setMessage(getString(R.string.dialogDeleteCropMessage, character.characterName))
             .setPositiveButton(getString(R.string.dialogDeleteConfirm)) { _, _ ->
                 val currentUser = tamamochiViewModel?.currentUser
-                if (currentUser != null && character.characterId != null) {
-                    characterRepository?.deleteCharacter(character.characterId!!, currentUser.uid)
-                    Toast.makeText(context, getString(R.string.toastCropDeleted), Toast.LENGTH_SHORT).show()
+                currentUser?.uid?.let { uid ->
+                    character.characterId?.let { charId ->
+                        characterRepository?.deleteCharacter(charId, uid)
+                        Toast.makeText(context, getString(R.string.toastCropDeleted), Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .setNegativeButton(getString(R.string.txtOverwriteCharacterAlertDialogNegative), null)

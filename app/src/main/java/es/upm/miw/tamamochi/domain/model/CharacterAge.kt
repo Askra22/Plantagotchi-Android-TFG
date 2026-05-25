@@ -18,12 +18,7 @@ enum class CharacterAge(val ageHours: Int, @JvmField val drainMultiplier: Int) {
             val now = Date()
             val ageHours = ((now.time - birthDate.time) * Character.TIME_MULTIPLIER).toDouble() / 3600000.0
 
-            for (characterAge in values()) {
-                if (characterAge != NONE && ageHours <= characterAge.ageHours) {
-                    return characterAge
-                }
-            }
-            return DEAD
+            return values().firstOrNull { it != NONE && ageHours <= it.ageHours } ?: DEAD
         }
     }
 }

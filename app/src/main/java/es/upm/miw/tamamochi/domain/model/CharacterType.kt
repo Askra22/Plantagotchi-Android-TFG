@@ -22,15 +22,11 @@ enum class CharacterType(
     ESPINACA(R.drawable.semilla_egg, R.drawable.espinaca_baby, R.drawable.espinaca_adult, R.drawable.espinaca_old, R.drawable.espinaca_dead),
     CILANTRO(R.drawable.semilla_egg, R.drawable.cilantro_baby, R.drawable.cilantro_adult, R.drawable.cilantro_old, R.drawable.cilantro_dead);
 
-    fun getDrawableIdByAge(characterAge: CharacterAge): Int {
-        val characterDrawableId: Int
-        when (characterAge) {
-            CharacterAge.EGG -> characterDrawableId = this.eggDrawableId
-            CharacterAge.BABY -> characterDrawableId = this.babyDrawableId
-            CharacterAge.ADULT -> characterDrawableId = this.adultDrawableId
-            CharacterAge.OLD -> characterDrawableId = this.oldDrawableId
-            else -> characterDrawableId = this.deadDrawableId
-        }
-        return characterDrawableId
+    fun getDrawableIdByAge(characterAge: CharacterAge): Int = when (characterAge) {
+        CharacterAge.EGG -> eggDrawableId
+        CharacterAge.BABY -> babyDrawableId
+        CharacterAge.ADULT -> adultDrawableId
+        CharacterAge.OLD -> oldDrawableId
+        else -> deadDrawableId
     }
 }

@@ -35,7 +35,7 @@ class SettingsFragment : Fragment() {
         val viewModel = TamamochiViewModel.getInstance()
         val user = viewModel.currentUser
 
-        view.findViewById<TextView>(R.id.tvUserEmail).text = user?.email ?: "Usuario Desconocido"
+        view.findViewById<TextView>(R.id.tvUserEmail).text = user?.email ?: getString(R.string.txtUnknownUser)
 
         val prefs = PrefsManager(requireContext())
 
@@ -54,7 +54,7 @@ class SettingsFragment : Fragment() {
         }
 
         val spinnerLanguage = view.findViewById<Spinner>(R.id.spinnerLanguage)
-        val languages = arrayOf("Español", "English")
+        val languages = arrayOf(getString(R.string.txtLangSpanish), getString(R.string.txtLangEnglish))
         val langCodes = arrayOf("es", "en")
 
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, languages)

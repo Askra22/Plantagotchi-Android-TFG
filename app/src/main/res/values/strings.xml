@@ -1,66 +1,70 @@
-<resources>
-    <string name="app_name">Plantagotchi</string>
-    <string name="txtLoginRegister">Iniciar Sesión / Registro</string>
-    <string name="welcomeMessage">Bienvenido</string>
-    <string name="altUserIcon">Icono de Usuario</string>
-    <string name="txtAppRunningInBackground">La monitorización está en segundo plano</string>
-    <string name="txtUnknownUser">Usuario Desconocido</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
+    <string name="app_name">Plantagotchi</string>
+    <string name="txtAppSubtitle">Control Hidropónico</string>
+    <string name="welcomeMessage">Bienvenido</string>
+    <string name="txtLoginRegister">Iniciar Sesión / Registro</string>
+    <string name="altUserIcon">Icono de Usuario</string>
+    <string name="txtUnknownUser">Usuario Desconocido</string>
     <string name="txtPlay">Dashboard</string>
     <string name="txtCreate">Añadir Cultivo</string>
     <string name="txtCharacterListBtn">Catálogo</string>
 
-    <string name="txtCharacterSelect">Selecciona tu cultivo</string>
-    <string name="txtCharacterType">Tipo de Planta</string>
-    <string name="txtCharacterName">Identificador del cultivo:</string>
-    <string name="txtCreateCharacter">Iniciar Monitorización</string>
-    <string name="default_name">Nombre de Planta</string>
+    <string name="txtCropHealth">Salud del Cultivo</string>
+    <string name="titleTelemetry">TELEMETRÍA AMBIENTAL</string>
+    <string name="titleChemical">PARÁMETROS QUÍMICOS (NPK)</string>
 
-    <string name="default_age">0 Días</string>
-    <string name="txtDays">Días</string>
-    <string name="statusPageSeparator">de</string>
+    <string name="txtTelemetryTemp">🌡️ Temperatura</string>
+    <string name="txtTelemetryHum">💧 Humedad</string>
+    <string name="txtTelemetryLight">☀️ Luz</string>
+    <string name="txtTelemetryCo2">☁️ CO2</string>
+    <string name="txtTelemetryPh">🧪 pH</string>
+    <string name="txtTelemetryNpk">🧬 NPK</string>
+
     <string name="temperature">Temperatura:</string>
     <string name="humidity">Humedad Aire:</string>
     <string name="light">Iluminación:</string>
     <string name="co2">Nivel CO2:</string>
+    <string name="txtCultivationAssistant">💡 Asistente de Operaciones</string>
 
+    <string name="txtShortTemp">Temp</string>
+    <string name="txtShortHum">Hum</string>
+    <string name="txtShortLight">Luz</string>
+    <string name="txtShortCo2">CO2</string>
+    <string name="txtShortPh">pH</string>
+    <string name="txtShortN">N (ppm)</string>
+    <string name="txtShortP">P (ppm)</string>
+    <string name="txtShortK">K (ppm)</string>
+
+    <string name="default_name">Nombre de Planta</string>
+    <string name="default_age">0 Días</string>
+    <string name="txtDays">Días</string>
+    <string name="txtZeroDays">0 DÍAS</string>
+    <string name="statusPageSeparator">de</string>
+
+    <string name="txtSyncing">Sincronizando telemetría...</string>
+    <string name="txtSearchingCrop">Escaneando armario hidropónico...</string>
+    <string name="txtDefaultStatus">Monitorizando telemetría en tiempo real...</string>
+    <string name="txtAppRunningInBackground">La monitorización está en segundo plano</string>
+
+    <string name="txtAllGood">Parámetros óptimos. Rendimiento al máximo.</string>
     <string name="txtCharacterOk">Rendimiento del cultivo al 100%.</string>
     <string name="txtCharacterDead">El ciclo del cultivo ha finalizado por caída de rendimiento.</string>
     <string name="txtClickToRestart">Pulsa aquí para registrar un nuevo ciclo.</string>
 
-    <string name="txtNotifAssistanceNeededTitle">¡Alerta de rendimiento hidropónico!</string>
-    <string name="txtNotifAssistanceNeededText">Abre el panel de control para ajustar los parámetros.</string>
+    <string name="txtNoActiveCrop">Sin Cultivo Activo</string>
+    <string name="txtNoCropDetected">No se detecta flujo de datos. Inicia un nuevo registro.</string>
+    <string name="txtGoToCreate">Ir a Registro de Cultivo</string>
 
-    <string name="issueTempTooLow">La temperatura ambiente ha caído del umbral de rendimiento.</string>
-    <string name="resolutionTempTooLow">Riesgo de parada metabólica. Activa los calefactores.</string>
-    <string name="issueTempTooHigh">La temperatura ambiente excede el límite operativo.</string>
-    <string name="resolutionTempTooHigh">Alerta de estrés térmico. Activa la extracción de aire.</string>
+    <string name="txtConfigNewCrop">Configurar Nuevo Cultivo</string>
+    <string name="txtCharacterSelect">Selecciona tu cultivo</string>
+    <string name="txtCharacterType">Tipo de Planta</string>
+    <string name="txtCharacterName">Identificador del cultivo:</string>
+    <string name="txtCreateCharacter">Iniciar Monitorización</string>
 
-    <string name="issueHumidityTooHigh">Humedad en aire en niveles críticos.</string>
-    <string name="resolutionHumidityTooHigh">Riesgo de merma de producción. Aumenta la ventilación.</string>
-    <string name="issueHumidityTooLow">Déficit hídrico detectado en el ambiente.</string>
-    <string name="resolutionHumidityTooLow">Riesgo de deshidratación celular. Revisa el flujo de agua.</string>
-
-    <string name="issueLightTooBright">Saturación lumínica detectada.</string>
-    <string name="resolutionLightTooBright">Apaga el panel LED principal.</string>
-    <string name="issueCo2TooHigh">Niveles de CO2 fuera del rango de seguridad.</string>
-    <string name="resolutionCo2TooHigh">Renueva el aire del armario inmediatamente.</string>
-
-    <string name="txtOverwriteCharacterAlertDialogTitle">Reemplazar cultivo activo</string>
-    <string name="txtOverwriteCharacterAlertDialogQuestion">Iniciar un nuevo registro sobreescribirá los datos de telemetría del cultivo actual. ¿Estás seguro?</string>
-    <string name="txtOverwriteCharacterAlertDialogAffirmative">Sí, sobreescribir</string>
-    <string name="txtOverwriteCharacterAlertDialogNegative">Cancelar</string>
-
-    <string name="dialogDeleteCropTitle">Purgar Registro</string>
-    <string name="dialogDeleteCropMessage">¿Estás seguro de que quieres eliminar a %1$s permanentemente? Esto purgará toda su telemetría en la base de datos.</string>
-    <string name="dialogDeleteConfirm">Purgar</string>
-    <string name="toastCropDeleted">Registro de cultivo eliminado.</string>
-    <string name="toastHistoricCropError">No puedes modificar los parámetros de un registro histórico.</string>
-
-    <string name="txtFilterActive">En Curso</string>
-    <string name="txtFilterHistory">Histórico</string>
-    <string name="txtCharacterList">Base de Datos de Cultivos</string>
-    <string name="txtMonitorCrop">Monitorizar Parámetros</string>
+    <string name="txtStep1Identity">1. Identidad</string>
+    <string name="txtStep2Location">2. Ubicación IoT</string>
+    <string name="txtStep3Params">3. Parámetros</string>
 
     <string name="txtShelfLocation">Ubicación en el armario (Balda):</string>
     <string name="txtShelf1">Balda 1</string>
@@ -77,20 +81,52 @@
     <string name="txtParamPRange">Fósforo - P (0 - 150 ppm)</string>
     <string name="txtParamKRange">Potasio - K (0 - 350 ppm)</string>
 
-    <string name="titleTelemetry">TELEMETRÍA AMBIENTAL</string>
-    <string name="titleChemical">PARÁMETROS QUÍMICOS (NPK)</string>
-    <string name="txtCultivationAssistant">💡 Asistente de Operaciones</string>
-    <string name="txtDefaultStatus">Monitorizando telemetría en tiempo real...</string>
+    <string name="txtCharacterList">Base de Datos de Cultivos</string>
+    <string name="txtFilterActive">En Curso</string>
+    <string name="txtFilterHistory">Histórico</string>
+    <string name="txtMonitorCrop">Monitorizar Parámetros</string>
+    <string name="txtLocationPrefix">Ubicación: %1$s</string>
+    <string name="txtLocationUnknown">Ubicación: -</string>
 
-    <string name="txtSyncing">Sincronizando telemetría...</string>
-    <string name="txtSearchingCrop">Escaneando armario hidropónico...</string>
-    <string name="txtNoActiveCrop">Sin Cultivo Activo</string>
-    <string name="txtZeroDays">0 DÍAS</string>
-    <string name="txtNoCropDetected">No se detecta flujo de datos. Inicia un nuevo registro.</string>
-    <string name="txtGoToCreate">Ir a Registro de Cultivo</string>
+    <string name="txtOverwriteCharacterAlertDialogTitle">Reemplazar cultivo activo</string>
+    <string name="txtOverwriteCharacterAlertDialogQuestion">Iniciar un nuevo registro sobreescribirá los datos de telemetría del cultivo actual. ¿Estás seguro?</string>
+    <string name="txtOverwriteCharacterAlertDialogAffirmative">Sí, sobreescribir</string>
+    <string name="txtOverwriteCharacterAlertDialogNegative">Cancelar</string>
+
+    <string name="dialogDeleteCropTitle">Purgar Registro</string>
+    <string name="dialogDeleteCropMessage">¿Estás seguro de que quieres eliminar a %1$s permanentemente? Esto purgará toda su telemetría en la base de datos.</string>
+    <string name="dialogDeleteConfirm">Purgar</string>
+
+    <string name="txtUnderstood">Entendido</string>
+    <string name="toastCropDeleted">Registro de cultivo eliminado.</string>
+    <string name="toastHistoricCropError">No puedes modificar los parámetros de un registro histórico.</string>
+    <string name="toastShelfOccupied">¡Esa balda ya está ocupada por un cultivo en curso!</string>
+
+    <string name="txtNotifAssistanceNeededTitle">¡Alerta de rendimiento hidropónico!</string>
+    <string name="txtNotifAssistanceNeededText">Abre el panel de control para ajustar los parámetros.</string>
+
     <string name="txtAnomalyDetected">⚠️ Desviación detectada: %1$s</string>
     <string name="txtActionRequired">Acción en Gemelo Digital: %1$s</string>
-    <string name="txtAllGood">Parámetros óptimos. Rendimiento al máximo.</string>
+
+    <string name="issueTempTooLow">La temperatura ambiente ha caído del umbral de rendimiento.</string>
+    <string name="resolutionTempTooLow">Riesgo de parada metabólica. Activa los calefactores.</string>
+    <string name="issueTempTooHigh">La temperatura ambiente excede el límite operativo.</string>
+    <string name="resolutionTempTooHigh">Alerta de estrés térmico. Activa la extracción de aire.</string>
+
+    <string name="issueHumidityTooHigh">Humedad en aire en niveles críticos.</string>
+    <string name="resolutionHumidityTooHigh">Riesgo de merma de producción. Aumenta la ventilación.</string>
+    <string name="issueHumidityTooLow">Déficit hídrico detectado en el ambiente.</string>
+    <string name="resolutionHumidityTooLow">Riesgo de deshidratación celular. Revisa el flujo de agua.</string>
+
+    <string name="issueLightTooBright">Saturación lumínica detectada.</string>
+    <string name="resolutionLightTooBright">Apaga el panel LED principal.</string>
+    <string name="issueCo2TooHigh">Niveles de CO2 fuera del rango de seguridad.</string>
+    <string name="resolutionCo2TooHigh">Renueva el aire del armario inmediatamente.</string>
+
+    <string name="txtCropLostAlert">⚠️ Cultivo Perdido</string>
+    <string name="txtCropLostTitle">Cultivo Perdido</string>
+    <string name="txtCropLostReason">Las condiciones críticas acabaron con el cultivo.</string>
+    <string name="txtCropLostMessage">El cultivo ha muerto debido a las condiciones extremas. Inicia una nueva monitorización desde el menú.</string>
 
     <string name="txtSettingsTitle">Ajustes del Sistema</string>
     <string name="txtLinkedAccount">Cuenta Operador</string>
@@ -99,43 +135,14 @@
     <string name="txtNotifications">Notificaciones Push</string>
     <string name="txtTimeSpeedDev">Acelerador de Simulación (Dev)</string>
     <string name="txtLogout">Cerrar Sesión</string>
+    <string name="txtLangSpanish">Español</string>
+    <string name="txtLangEnglish">Inglés</string>
 
-    <string name="toastShelfOccupied">¡Esa balda ya está ocupada por un cultivo en curso!</string>
-    <string name="txtAppSubtitle">Control Hidropónico</string>
-
-    <string name="txtConfigNewCrop">Configurar Nuevo Cultivo</string>
-    <string name="txtStep1Identity">1. Identidad</string>
-    <string name="txtStep2Location">2. Ubicación IoT</string>
-    <string name="txtStep3Params">3. Parámetros</string>
-    <string name="txtShortTemp">Temp</string>
-    <string name="txtShortHum">Hum</string>
-    <string name="txtShortLight">Luz</string>
-    <string name="txtShortCo2">CO2</string>
-    <string name="txtShortN">N (ppm)</string>
-    <string name="txtShortP">P (ppm)</string>
-    <string name="txtShortK">K (ppm)</string>
-
-    <string name="txtCropHealth">Salud del Cultivo</string>
-    <string name="txtTelemetryTemp">🌡️ Temperatura</string>
-    <string name="txtTelemetryHum">💧 Humedad</string>
-    <string name="txtTelemetryLight">☀️ Luz</string>
-    <string name="txtTelemetryCo2">☁️ CO2</string>
-    <string name="txtTelemetryPh">🧪 pH</string>
-    <string name="txtTelemetryNpk">🧬 NPK</string>
-
-    <string name="txtLocationPrefix">Ubicación: %1$s</string>
-    <string name="txtLocationUnknown">Ubicación: -</string>
     <string name="format_alert">⚠️ %1$s</string>
-
     <string name="format_temp">%1$s °C</string>
-    <string name="format_hum">%1$s%%</string> <string name="format_light">%1$s Lux</string>
+    <string name="format_hum">%1$s%%</string>
+    <string name="format_light">%1$s Lux</string>
     <string name="format_co2">%1$s ppm</string>
     <string name="format_npk">%1$s-%2$s-%3$s</string>
-    <string name="txtShortPh">pH</string>
 
-    <string name="txtCropLostAlert">⚠️ Cultivo Perdido</string>
-    <string name="txtCropLostReason">Las condiciones críticas acabaron con el cultivo.</string>
-    <string name="txtCropLostTitle">Cultivo Perdido</string>
-    <string name="txtCropLostMessage">El cultivo ha muerto debido a las condiciones extremas. Inicia una nueva monitorización desde el menú.</string>
-    <string name="txtUnderstood">Entendido</string>
 </resources>

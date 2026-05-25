@@ -107,13 +107,11 @@ class TamamochiNotificationManager : LifecycleService() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // ELIMINADO EL ENVÍO DEL BROADCAST RESTARTER PARA PREVENIR CRASHES EN ANDROID 12+
     }
 
     private fun setupListeners() {
         tamamochiViewModel?.characterStatusList?.observe(this) { characterStatusList ->
             if (!characterStatusList.isNullOrEmpty()) {
-                // CORRECCIÓN: Agrupar todas las alertas en un solo mensaje para no sobrescribir la notificación
                 val allIssuesText = characterStatusList.joinToString(separator = "\n") { statusItem ->
                     getString(statusItem.issueStringId)
                 }

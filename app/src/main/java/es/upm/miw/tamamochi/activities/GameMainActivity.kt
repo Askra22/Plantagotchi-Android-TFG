@@ -51,6 +51,7 @@ class GameMainActivity : Fragment() {
             character = newCharacter
             if (newCharacter != null) {
                 initializeCharacter(view)
+                showStatus(view)
             } else {
                 view.findViewById<TextView>(R.id.tvCharacterName).text = getString(R.string.txtNoActiveCrop)
                 view.findViewById<TextView>(R.id.tvCharacterAge).text = getString(R.string.txtZeroDays)
@@ -72,9 +73,7 @@ class GameMainActivity : Fragment() {
     private fun setupObservers(view: View) {
         tamamochiViewModel?.characterStatusList?.observe(viewLifecycleOwner) { statusList ->
             characterStatusList = statusList as? MutableList<CharacterStatus>
-            if (character?.alive == true) {
-                showStatus(view)
-            }
+            showStatus(view)
         }
 
         tamamochiViewModel?.internalEnvironment?.observe(viewLifecycleOwner) { environment ->
@@ -96,7 +95,6 @@ class GameMainActivity : Fragment() {
     }
 
     private fun updateInternalEnvironmentData(view: View, internalEnvironment: Measurement) {
-        // Leemos la telemetría de forma segura (asumiendo que las clases N, P, K y Ph tienen el atributo .value)
         val tempVal = internalEnvironment.temperature?.firstOrNull()?.value?.toString() ?: "N/A"
         val humVal = internalEnvironment.humidity?.firstOrNull()?.value?.toString() ?: "N/A"
         val lightVal = internalEnvironment.light?.firstOrNull()?.value?.toString() ?: "N/A"
@@ -107,7 +105,6 @@ class GameMainActivity : Fragment() {
         val pVal = internalEnvironment.p?.firstOrNull()?.value?.toString() ?: "0"
         val kVal = internalEnvironment.k?.firstOrNull()?.value?.toString() ?: "0"
 
-        // Inyectamos en la interfaz usando strings.xml para internacionalización correcta
         view.findViewById<TextView>(R.id.tvTemperature).text = getString(R.string.format_temp, tempVal)
         view.findViewById<TextView>(R.id.tvHumidity).text = getString(R.string.format_hum, humVal)
         view.findViewById<TextView>(R.id.tvLight).text = getString(R.string.format_light, lightVal)
@@ -171,7 +168,6 @@ class GameMainActivity : Fragment() {
 
         if (currentChar != null) {
             if (currentChar.alive == true) {
-                // Reset de la bandera por si creamos una planta nueva
                 isDeathAlertShown = false
 
                 val statusList = characterStatusList
@@ -187,13 +183,11 @@ class GameMainActivity : Fragment() {
                     tvResolution.visibility = View.GONE
                 }
             } else {
-                // ESTADO: PLANTA MUERTA (100% Internacionalizado)
                 statusBackground.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_alert_card)
                 tvStatus.text = getString(R.string.txtCropLostAlert)
                 tvResolution.visibility = View.VISIBLE
                 tvResolution.text = getString(R.string.txtCropLostReason)
 
-                // Solo mostramos el AlertDialog una vez por muerte
                 if (!isDeathAlertShown) {
                     isDeathAlertShown = true
                     android.app.AlertDialog.Builder(requireContext())

@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
-import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
@@ -33,8 +32,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
     private var mAuth: FirebaseAuth? = null
 
-    // Vistas de UI
-    private var loginContainer: View? = null // Contenedor global del login
+    private var loginContainer: View? = null
     private var loginButton: Button? = null
     private var bottomNavigation: BottomNavigationView? = null
     private var navHostFragmentView: View? = null
@@ -51,6 +49,8 @@ class MainActivity : AppCompatActivity() {
         Locale.setDefault(locale)
         val config = resources.configuration
         config.setLocale(locale)
+
+        @Suppress("DEPRECATION")
         resources.updateConfiguration(config, resources.displayMetrics)
 
         super.onCreate(savedInstanceState)
@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun instantiateLayoutItems() {
-        loginContainer = findViewById(R.id.loginContainer) // Referencia al contenedor completo
+        loginContainer = findViewById(R.id.loginContainer)
         loginButton = findViewById(R.id.loginButton)
         bottomNavigation = findViewById(R.id.bottom_navigation)
         navHostFragmentView = findViewById(R.id.nav_host_fragment)
@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
 
     public override fun onStart() {
         super.onStart()
-        val currentUser = mAuth!!.currentUser
+        val currentUser = mAuth?.currentUser
         updateUI(currentUser)
         setButtonListeners()
         startServices()
@@ -99,15 +99,13 @@ class MainActivity : AppCompatActivity() {
                 GoogleBuilder().build()
             )
 
-            // AQUÍ INYECTAMOS TU TEMA PERSONALIZADO A FIREBASE UI
             val signInIntent = AuthUI.getInstance()
                 .createSignInIntentBuilder()
                 .setAvailableProviders(providers)
                 .setTheme(R.style.Theme_PlantagotchiAuth)
-                // .setLogo(R.drawable.tu_logo) // Descomenta esto si tienes un icono del TFG en tu carpeta res/drawable
                 .build()
 
-            signInLauncher!!.launch(signInIntent)
+            signInLauncher?.launch(signInIntent)
         }
     }
 
@@ -138,6 +136,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
         val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         for (service in manager.getRunningServices(Int.MAX_VALUE)) {
@@ -155,7 +154,6 @@ class MainActivity : AppCompatActivity() {
             tamamochiViewModel?.currentUser = currentUser
 
             loginContainer?.visibility = View.GONE
-
             navHostFragmentView?.visibility = View.VISIBLE
             bottomNavigation?.visibility = View.VISIBLE
 
@@ -171,9 +169,7 @@ class MainActivity : AppCompatActivity() {
                 playerCharacter = character
             }
         } else {
-            // Mostramos el login y ocultamos la app principal
             loginContainer?.visibility = View.VISIBLE
-
             navHostFragmentView?.visibility = View.GONE
             bottomNavigation?.visibility = View.GONE
         }

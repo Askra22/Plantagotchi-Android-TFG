@@ -56,7 +56,7 @@ class TamamochiPollingService : LifecycleService() {
 
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
-            .addInterceptor(authInterceptor) // Añadimos el inyector del token
+            .addInterceptor(authInterceptor)
             .build()
     }
 
@@ -117,14 +117,11 @@ class TamamochiPollingService : LifecycleService() {
                         val telemetriaFiltrada = armarioCompleto[baldaDeMiPlanta]
 
                         if (telemetriaFiltrada != null) {
-                            // 1. Calculamos las anomalías reales en base a la planta actual
                             val statusList = CharacterStatus.getCharacterStatusList(telemetriaFiltrada, character)
 
-                            // 2. Le pasamos al ViewModel la telemetría y la lista de estados YA calculada
                             tamamochiViewModel?.setInternalEnvironment(telemetriaFiltrada)
                             tamamochiViewModel?.setCharacterStatus(statusList)
 
-                            // 3. Procesamos el daño
                             handleLifeDrain(statusList)
                         }
                     }
@@ -196,6 +193,7 @@ class TamamochiPollingService : LifecycleService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        handler?.removeCallbacks(runnableService)
     }
 
     private fun handleLifeDrain(characterStatusList: MutableList<CharacterStatus>) {

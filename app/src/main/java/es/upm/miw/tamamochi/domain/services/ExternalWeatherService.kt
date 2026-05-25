@@ -118,6 +118,11 @@ class ExternalWeatherService : LifecycleService(), LocationListener {
         return START_STICKY
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        handler?.removeCallbacks(runnableService)
+    }
+
     companion object {
         const val TAG: String = "MiW - ExternalWeatherService"
         const val API_BASE: String = "https://api.openweathermap.org/data/2.5/"

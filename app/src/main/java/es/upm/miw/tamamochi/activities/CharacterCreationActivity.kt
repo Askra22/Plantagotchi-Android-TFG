@@ -1,7 +1,6 @@
 package es.upm.miw.tamamochi.activities
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -317,7 +316,9 @@ class CharacterCreationActivity : Fragment() {
     }
 
     private fun manageSelectionIndex(i: Int) {
-        characterTypeIndex = Math.floorMod(i, CharacterType.values().size)
+        val size = CharacterType.values().size
+        characterTypeIndex = (i % size + size) % size
+
         spinnerPreset.setSelection(characterTypeIndex)
         setCharacterInSelector(characterTypeIndex)
         autoFillSliders(CharacterType.values()[characterTypeIndex])

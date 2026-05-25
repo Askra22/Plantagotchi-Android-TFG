@@ -1,338 +1,353 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:paddingTop="20dp"
         android:paddingBottom="80dp">
 
         <LinearLayout
-            android:id="@+id/infoLayout"
-            android:layout_width="wrap_content"
+            android:id="@+id/cardHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/background_round"
-            android:backgroundTint="@color/white"
-            android:elevation="4dp"
-            android:orientation="vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingVertical="12dp"
-            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginHorizontal="20dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="horizontal"
+            android:padding="15dp"
             app:layout_constraintTop_toTopOf="parent">
 
-            <TextView
-                android:id="@+id/tvCharacterName"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/bakso_sapi"
-                android:text="@string/default_name"
-                android:textColor="@color/organic_sage_dark"
-                android:textSize="28sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCharacterName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="20sp"
+                    tools:text="Nombre Cultivo" />
+
+                <TextView
+                    android:id="@+id/tvCharacterType"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Especie" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvCharacterAge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_gravity="center_vertical"
                 android:fontFamily="sans-serif-medium"
-                android:text="@string/default_age"
-                android:textColor="@color/organic_slate_blue_tertiary"
-                android:textSize="18sp" />
-
-            <LinearLayout
-                android:id="@+id/heartsLayout"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/heart1"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="3dp"
-                    android:src="@drawable/ic_heart_filled" />
-
-                <ImageView
-                    android:id="@+id/heart2"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="3dp"
-                    android:src="@drawable/ic_heart_filled" />
-
-                <ImageView
-                    android:id="@+id/heart3"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="3dp"
-                    android:src="@drawable/ic_heart_filled" />
-
-                <ImageView
-                    android:id="@+id/heart4"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="3dp"
-                    android:src="@drawable/ic_heart_filled" />
-
-                <ImageView
-                    android:id="@+id/heart5"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_heart_filled" />
-            </LinearLayout>
+                android:textColor="@color/cyber_neon_green"
+                android:textSize="16sp"
+                tools:text="Días: 14" />
         </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="20dp"
-            app:cardBackgroundColor="@color/colorPrimaryContainer"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="4dp"
-            app:layout_constraintBottom_toBottomOf="@id/infoLayout"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/infoLayout">
+        <LinearLayout
+            android:id="@+id/layoutGamification"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="25dp"
+            android:layout_marginTop="15dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            app:layout_constraintTop_toBottomOf="@id/cardHeader">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-bold"
+                    android:text="@string/txtCropHealth"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/heartsLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:orientation="horizontal">
+
+                    <ImageView android:id="@+id/heart1" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_heart_filled" app:tint="@color/cyber_sunset_coral" />
+                    <ImageView android:id="@+id/heart2" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_heart_filled" app:tint="@color/cyber_sunset_coral" />
+                    <ImageView android:id="@+id/heart3" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_heart_filled" app:tint="@color/cyber_sunset_coral" />
+                    <ImageView android:id="@+id/heart4" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:src="@drawable/ic_heart_filled" app:tint="@color/cyber_sunset_coral" />
+                    <ImageView android:id="@+id/heart5" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_heart_filled" app:tint="@color/cyber_sunset_coral" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvBalda"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_glass_card_active"
+                android:fontFamily="sans-serif-bold"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/cyber_neon_green"
+                android:textSize="12sp"
+                tools:text="Ubicación: Balda 1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardAvatar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center"
+            android:padding="20dp"
+            app:layout_constraintTop_toBottomOf="@id/layoutGamification">
 
             <ImageView
-                android:id="@+id/btnMenuSensores"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="12dp"
-                android:src="@drawable/ic_menu"
-                app:tint="@color/organic_sage_dark" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <ImageView
-            android:id="@+id/character"
-            android:layout_width="220dp"
-            android:layout_height="220dp"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="20dp"
-            android:scaleType="fitCenter"
-            app:layout_constraintBottom_toTopOf="@id/statusCard"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/infoLayout" />
+                android:id="@+id/character"
+                android:layout_width="200dp"
+                android:layout_height="200dp"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/statusCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="10dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardElevation="0dp"
+            app:layout_constraintTop_toBottomOf="@id/cardAvatar">
 
             <LinearLayout
+                android:id="@+id/statusBackground"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_glass_card"
+                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtCultivationAssistant"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                android:padding="15dp">
 
                 <TextView
                     android:id="@+id/tvStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="5dp"
-                    android:fontFamily="sans-serif"
-                    android:lineSpacingMultiplier="1.2"
-                    android:text="@string/txtDefaultStatus"
-                    android:textColor="@color/organic_asphalt_text_main"
-                    android:textSize="13sp" />
+                    android:fontFamily="sans-serif-bold"
+                    android:textAlignment="center"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="14sp"
+                    tools:text="Status" />
 
                 <TextView
                     android:id="@+id/tvResolution"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/background_round"
-                    android:backgroundTint="@color/organic_asphalt_text_main"
+                    android:layout_marginTop="5dp"
                     android:fontFamily="sans-serif-medium"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="8dp"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
+                    android:textAlignment="center"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <GridLayout
+            android:id="@+id/gridTelemetry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginTop="20dp"
+            android:columnCount="2"
+            app:layout_constraintTop_toBottomOf="@id/statusCard">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryTemp"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvTemperature"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="22sp"
+                    tools:text="0.0 °C" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryHum"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvHumidity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="22sp"
+                    tools:text="0%" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryLight"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvLight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="20sp"
+                    tools:text="0 Lux" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryCo2"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvCo2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="20sp"
+                    tools:text="0 ppm" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryPh"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvPh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="22sp"
+                    tools:text="0.0" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/txtTelemetryNpk"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvNpk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="16sp"
+                    tools:text="0-0-0" />
+            </LinearLayout>
+        </GridLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <LinearLayout
-        android:layout_width="280dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="end"
-        android:background="@color/colorBackground"
-        android:elevation="8dp"
-        android:orientation="vertical"
-        android:padding="25dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="25dp"
-            android:fontFamily="@font/bakso_sapi"
-            android:text="@string/titleTelemetry"
-            android:textColor="@color/organic_sage_dark"
-            android:textSize="20sp" />
-
-        <LinearLayout
-            android:id="@+id/tempGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
-                android:src="@drawable/ic_dashboard"
-                app:tint="@color/organic_terracotta_main" />
-
-            <TextView
-                android:id="@+id/tvTemperature"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:textColor="@color/organic_asphalt_text_main"
-                android:textSize="15sp"
-                tools:text="23.5 °C" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/humGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
-                android:src="@drawable/ic_add_plant"
-                app:tint="@color/colorPrimary" />
-
-            <TextView
-                android:id="@+id/tvHumidity"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:textColor="@color/organic_asphalt_text_main"
-                android:textSize="15sp"
-                tools:text="65%" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/lightGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
-                android:src="@drawable/ic_list"
-                app:tint="@color/organic_terracotta_main" />
-
-            <TextView
-                android:id="@+id/tvLight"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:textColor="@color/organic_asphalt_text_main"
-                android:textSize="15sp"
-                tools:text="12000 Lux" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/co2Group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
-                android:src="@drawable/ic_menu"
-                app:tint="@color/colorPrimary" />
-
-            <TextView
-                android:id="@+id/tvCo2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:textColor="@color/organic_asphalt_text_main"
-                android:textSize="15sp"
-                tools:text="800 ppm" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="20dp"
-            android:background="@color/organic_sage_light" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="15dp"
-            android:fontFamily="@font/bakso_sapi"
-            android:text="@string/titleChemical"
-            android:textColor="@color/organic_sage_dark"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tvPh"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/organic_terracotta_main"
-            android:textSize="14sp"
-            tools:text="pH (6.2)" />
-
-        <TextView
-            android:id="@+id/tvNpk"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="5dp"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/organic_sage_dark"
-            android:textSize="14sp"
-            tools:text="NPK (15-10-20)" />
-    </LinearLayout>
-
-</androidx.drawerlayout.widget.DrawerLayout>
+</ScrollView>

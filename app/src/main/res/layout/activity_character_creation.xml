@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground"
+    android:background="@android:color/transparent"
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -16,489 +16,285 @@
             android:id="@+id/txtCharacterSelect"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/bakso_sapi"
-            android:text="@string/txtCharacterSelect"
-            android:textColor="@color/organic_sage_dark"
-            android:textSize="26sp"
+            android:fontFamily="sans-serif-black"
+            android:text="@string/txtConfigNewCrop"
+            android:textColor="@color/cyber_text_primary"
+            android:textSize="24sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:id="@+id/cardIdentity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
             app:layout_constraintTop_toBottomOf="@id/txtCharacterSelect">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/txtStep1Identity"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="16sp" />
+
             <LinearLayout
+                android:id="@+id/characterSelectionLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_marginTop="15dp"
+                android:gravity="center"
+                android:orientation="horizontal">
 
-                <Spinner
-                    android:id="@+id/spinnerPreset"
-                    android:layout_width="match_parent"
-                    android:layout_height="45dp"
-                    android:background="@drawable/background_round"
-                    android:backgroundTint="@color/organic_off_white_background"
-                    android:elevation="1dp" />
-
-                <LinearLayout
-                    android:id="@+id/characterSelectionLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="180dp"
-                    android:layout_marginTop="15dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/selectPrevButton"
-                        style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        app:icon="@drawable/ic_baseline_arrow_back_ios_24"
-                        app:iconTint="@color/colorPrimary"
-                        app:iconGravity="textStart" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="3"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <ImageView
-                            android:id="@+id/ivCharacter"
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:scaleType="fitCenter" />
-
-                        <TextView
-                            android:id="@+id/tvCharacter"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:fontFamily="@font/bakso_sapi"
-                            android:textAlignment="center"
-                            android:textColor="@color/organic_sage_dark"
-                            android:textSize="18sp" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/selectNextButton"
-                        style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        app:icon="@drawable/ic_baseline_arrow_forward_ios_24"
-                        app:iconTint="@color/colorPrimary"
-                        app:iconGravity="textEnd" />
-                </LinearLayout>
+                <Button
+                    android:id="@+id/selectPrevButton"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    app:icon="@drawable/ic_baseline_arrow_back_ios_24"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/cyber_neon_green" />
 
                 <LinearLayout
-                    android:id="@+id/nameLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="15dp"
-                    android:orientation="vertical">
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:layout_marginHorizontal="15dp"
+                    android:background="@drawable/bg_glass_card_active"
+                    android:gravity="center"
+                    android:padding="10dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/bakso_sapi"
-                        android:text="@string/txtCharacterName"
-                        android:textColor="@color/organic_sage_dark"
-                        android:textSize="14sp" />
-
-                    <EditText
-                        android:id="@+id/etCharacter"
+                    <ImageView
+                        android:id="@+id/ivCharacter"
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="5dp"
-                        android:backgroundTint="@color/colorPrimary"
-                        android:fontFamily="sans-serif"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textSize="16sp" />
+                        android:layout_height="match_parent"
+                        android:scaleType="fitCenter" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.card.MaterialCardView
+                <Button
+                    android:id="@+id/selectNextButton"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    app:icon="@drawable/ic_baseline_arrow_forward_ios_24"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/cyber_neon_green" />
+            </LinearLayout>
+
+            <Spinner
+                android:id="@+id/spinnerPreset"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvCharacter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:textAlignment="center"
+                android:textColor="@color/cyber_neon_green"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:fontFamily="sans-serif"
+                android:text="@string/txtCharacterName"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/etCharacter"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_glass_outline_btn"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="15dp"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/cardLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
             app:layout_constraintTop_toBottomOf="@id/cardIdentity">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/txtUbicacion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/txtStep2Location"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="16sp" />
+
+            <RadioGroup
+                android:id="@+id/rgBalda"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_marginTop="15dp"
+                android:orientation="horizontal"
+                android:weightSum="3">
 
-                <TextView
-                    android:id="@+id/txtUbicacion"
-                    android:layout_width="wrap_content"
+                <RadioButton
+                    android:id="@+id/rbBalda1"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtShelfLocation"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="18sp" />
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_radio_tab"
+                    android:button="@null"
+                    android:checked="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="@string/txtShelf1"
+                    android:textColor="@color/selector_radio_text"
+                    android:textSize="13sp" />
 
-                <RadioGroup
-                    android:id="@+id/rgBalda"
-                    android:layout_width="match_parent"
+                <RadioButton
+                    android:id="@+id/rbBalda2"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal"
-                    android:weightSum="3">
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_radio_tab"
+                    android:button="@null"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="@string/txtShelf2"
+                    android:textColor="@color/selector_radio_text"
+                    android:textSize="13sp" />
 
-                    <RadioButton
-                        android:id="@+id/rbBalda1"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:buttonTint="@color/colorPrimary"
-                        android:checked="true"
-                        android:text="@string/txtShelf1"
-                        android:textColor="@color/organic_asphalt_text_main" />
+                <RadioButton
+                    android:id="@+id/rbBalda3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_radio_tab"
+                    android:button="@null"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="@string/txtShelf3"
+                    android:textColor="@color/selector_radio_text"
+                    android:textSize="13sp" />
+            </RadioGroup>
+        </LinearLayout>
 
-                    <RadioButton
-                        android:id="@+id/rbBalda2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:buttonTint="@color/colorPrimary"
-                        android:text="@string/txtShelf2"
-                        android:textColor="@color/organic_asphalt_text_main" />
-
-                    <RadioButton
-                        android:id="@+id/rbBalda3"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:buttonTint="@color/colorPrimary"
-                        android:text="@string/txtShelf3"
-                        android:textColor="@color/organic_asphalt_text_main" />
-                </RadioGroup>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:id="@+id/cardParameters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
             app:layout_constraintTop_toBottomOf="@id/cardLocation">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/txtParameters"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_marginBottom="15dp"
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/txtStep3Params"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="16sp" />
 
-                <TextView
-                    android:id="@+id/txtParameters"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtParamsToMonitor"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="18sp" />
-
-                <LinearLayout
-                    android:id="@+id/layoutTemp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamTempRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchTemp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderTemp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:valueFrom="10.0"
-                    android:valueTo="40.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="5dp"/>
-
-                <LinearLayout
-                    android:id="@+id/layoutHumidity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamHumRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchHumidity"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderHumidity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:valueFrom="0.0"
-                    android:valueTo="100.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="5dp"/>
-
-                <LinearLayout
-                    android:id="@+id/layoutLight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamLightRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchLight"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderLight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="100.0"
-                    android:valueFrom="0.0"
-                    android:valueTo="20000.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="5dp"/>
-
-                <LinearLayout
-                    android:id="@+id/layoutCo2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamCo2Range"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchCo2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderCo2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="10.0"
-                    android:valueFrom="400.0"
-                    android:valueTo="2000.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="5dp"/>
-
-                <LinearLayout
-                    android:id="@+id/layoutPh"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamPhRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchPh"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderPh"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:valueFrom="0.0"
-                    android:valueTo="14.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" android:layout_marginVertical="5dp"/>
-
-                <LinearLayout
-                    android:id="@+id/layoutN"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamNRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchN"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderN"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="1.0"
-                    android:valueFrom="0.0"
-                    android:valueTo="300.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <LinearLayout
-                    android:id="@+id/layoutP"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamPRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchP"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderP"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="1.0"
-                    android:valueFrom="0.0"
-                    android:valueTo="150.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
-
-                <LinearLayout
-                    android:id="@+id/layoutK"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/txtParamKRange"
-                        android:textColor="@color/organic_asphalt_text_main"
-                        android:textStyle="bold" />
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchK"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-                <com.google.android.material.slider.RangeSlider
-                    android:id="@+id/sliderK"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="1.0"
-                    android:valueFrom="0.0"
-                    android:valueTo="350.0"
-                    android:visibility="gone"
-                    app:labelBehavior="floating"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary" />
+            <LinearLayout android:id="@+id/layoutTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortTemp" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchTemp" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueFrom="10.0" android:valueTo="40.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <Button
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:id="@+id/layoutPh" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortPh" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchPh" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderPh" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="0.1" android:valueFrom="0.0" android:valueTo="14.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:id="@+id/layoutHumidity" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortHum" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchHumidity" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderHumidity" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueFrom="0.0" android:valueTo="100.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:id="@+id/layoutLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortLight" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchLight" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="100.0" android:valueFrom="0.0" android:valueTo="20000.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:id="@+id/layoutCo2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortCo2" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchCo2" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderCo2" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="10.0" android:valueFrom="400.0" android:valueTo="2000.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortN" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchN" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderN" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1.0" android:valueFrom="0.0" android:valueTo="300.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortP" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchP" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderP" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1.0" android:valueFrom="0.0" android:valueTo="150.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginVertical="5dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="@string/txtShortK" android:textColor="@color/cyber_text_primary" />
+                <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/switchK" android:layout_width="0dp" android:layout_height="wrap_content" android:checked="true" android:visibility="gone" />
+                <com.google.android.material.slider.RangeSlider android:id="@+id/sliderK" android:layout_width="match_parent" android:layout_height="wrap_content" android:stepSize="1.0" android:valueFrom="0.0" android:valueTo="350.0" app:labelBehavior="floating" app:thumbColor="@color/white" app:trackColorActive="@color/cyber_neon_green" app:trackColorInactive="@color/cyber_glass_border" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/createButton"
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="30dp"
-            android:backgroundTint="@color/colorPrimary"
-            android:fontFamily="@font/bakso_sapi"
+            android:background="@drawable/bg_gradient_login_btn"
+            android:fontFamily="sans-serif-bold"
             android:text="@string/txtCreateCharacter"
-            android:textColor="@color/white"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_dark_bg"
             android:textSize="18sp"
-            app:cornerRadius="15dp"
             app:layout_constraintTop_toBottomOf="@id/cardParameters" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

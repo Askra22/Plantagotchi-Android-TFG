@@ -101,4 +101,41 @@
     <string name="txtLogout">Cerrar Sesión</string>
 
     <string name="toastShelfOccupied">¡Esa balda ya está ocupada por un cultivo en curso!</string>
+    <string name="txtAppSubtitle">Control Hidropónico</string>
+
+    <string name="txtConfigNewCrop">Configurar Nuevo Cultivo</string>
+    <string name="txtStep1Identity">1. Identidad</string>
+    <string name="txtStep2Location">2. Ubicación IoT</string>
+    <string name="txtStep3Params">3. Parámetros</string>
+    <string name="txtShortTemp">Temp</string>
+    <string name="txtShortHum">Hum</string>
+    <string name="txtShortLight">Luz</string>
+    <string name="txtShortCo2">CO2</string>
+    <string name="txtShortN">N (ppm)</string>
+    <string name="txtShortP">P (ppm)</string>
+    <string name="txtShortK">K (ppm)</string>
+
+    <string name="txtCropHealth">Salud del Cultivo</string>
+    <string name="txtTelemetryTemp">🌡️ Temperatura</string>
+    <string name="txtTelemetryHum">💧 Humedad</string>
+    <string name="txtTelemetryLight">☀️ Luz</string>
+    <string name="txtTelemetryCo2">☁️ CO2</string>
+    <string name="txtTelemetryPh">🧪 pH</string>
+    <string name="txtTelemetryNpk">🧬 NPK</string>
+
+    <string name="txtLocationPrefix">Ubicación: %1$s</string>
+    <string name="txtLocationUnknown">Ubicación: -</string>
+    <string name="format_alert">⚠️ %1$s</string>
+
+    <string name="format_temp">%1$s °C</string>
+    <string name="format_hum">%1$s%%</string> <string name="format_light">%1$s Lux</string>
+    <string name="format_co2">%1$s ppm</string>
+    <string name="format_npk">%1$s-%2$s-%3$s</string>
+    <string name="txtShortPh">pH</string>
+
+    <string name="txtCropLostAlert">⚠️ Cultivo Perdido</string>
+    <string name="txtCropLostReason">Las condiciones críticas acabaron con el cultivo.</string>
+    <string name="txtCropLostTitle">Cultivo Perdido</string>
+    <string name="txtCropLostMessage">El cultivo ha muerto debido a las condiciones extremas. Inicia una nueva monitorización desde el menú.</string>
+    <string name="txtUnderstood">Entendido</string>
 </resources>

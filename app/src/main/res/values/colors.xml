@@ -1,35 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="organic_sage_main">#65A30D</color>
-    <color name="organic_sage_light">#D9F99D</color>
-    <color name="organic_sage_dark">#3F6212</color>
-    <color name="organic_terracotta_main">#EA580C</color>
-    <color name="organic_terracotta_light">#FFEDD5</color>
-    <color name="organic_terracotta_dark">#9A3412</color>
-    <color name="organic_slate_blue_tertiary">#64748B</color>
-    <color name="organic_asphalt_text_main">#1C1917</color>
-    <color name="organic_off_white_background">#FAFAFA</color>
-    <color name="organic_crimson_danger">#DC2626</color>
+    <color name="cyber_dark_bg">#08120A</color>
+    <color name="cyber_glass_surface">#1AFFFFFF</color>
+    <color name="cyber_glass_solid">#151E18</color>
+    <color name="cyber_glass_border">#1AFFFFFF</color>
+    <color name="cyber_neon_green">#39FF14</color>
+    <color name="cyber_neon_green_glow">#2639FF14</color>
+    <color name="cyber_sunset_coral">#FF6F61</color>
+    <color name="cyber_text_primary">#FFFFFF</color>
+    <color name="cyber_text_secondary">#8A9A90</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="nav_inactive_white">#80FFFFFF</color>
 
-    <color name="colorPrimary">@color/organic_sage_main</color>
-    <color name="colorOnPrimary">@color/white</color>
-    <color name="colorPrimaryContainer">@color/organic_sage_light</color>
-    <color name="colorOnPrimaryContainer">@color/organic_sage_dark</color>
+    <color name="colorPrimary">@color/cyber_neon_green</color>
+    <color name="colorOnPrimary">@color/cyber_dark_bg</color>
+    <color name="colorPrimaryContainer">@color/cyber_glass_solid</color>
+    <color name="colorOnPrimaryContainer">@color/cyber_neon_green</color>
 
-    <color name="colorSecondary">@color/organic_terracotta_main</color>
+    <color name="colorSecondary">@color/cyber_sunset_coral</color>
     <color name="colorOnSecondary">@color/white</color>
 
-    <color name="colorBackground">@color/organic_off_white_background</color>
-    <color name="colorOnBackground">@color/organic_asphalt_text_main</color>
+    <color name="colorBackground">@color/cyber_dark_bg</color>
+    <color name="colorOnBackground">@color/cyber_text_primary</color>
 
-    <color name="colorError">@color/organic_crimson_danger</color>
+    <color name="colorError">@color/cyber_sunset_coral</color>
     <color name="colorOnError">@color/white</color>
 
-    <color name="title">@color/organic_sage_dark</color>
-    <color name="title_light">@color/organic_sage_light</color>
-    <color name="red">@color/organic_crimson_danger</color>
+    <color name="title">@color/cyber_text_primary</color>
+    <color name="title_light">@color/cyber_text_secondary</color>
+    <color name="red">@color/cyber_sunset_coral</color>
+
+    <color name="cyber_glass_border_active">#4D39FF14</color>
 </resources>

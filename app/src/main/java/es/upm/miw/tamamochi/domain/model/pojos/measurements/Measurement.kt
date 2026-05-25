@@ -28,28 +28,36 @@ class Measurement {
     @Expose
     var temperature: MutableList<Temperature?>? = null
 
-    /**
-     * No args constructor for use in serialization
-     *
-     */
+    // NUEVOS SENSORES
+    @SerializedName("ph")
+    @Expose
+    var ph: MutableList<Ph?>? = null
+
+    @SerializedName("n")
+    @Expose
+    var n: MutableList<N?>? = null
+
+    @SerializedName("p")
+    @Expose
+    var p: MutableList<P?>? = null
+
+    @SerializedName("k")
+    @Expose
+    var k: MutableList<K?>? = null
+
     constructor()
 
-    /**
-     *
-     * @param light
-     * @param soilTemp2
-     * @param co2
-     * @param soilTemp1
-     * @param temperature
-     * @param humidity
-     */
     constructor(
         co2: MutableList<Co2?>?,
         humidity: MutableList<Humidity?>?,
         light: MutableList<Light?>?,
         soilTemp1: MutableList<SoilTemp1?>?,
         soilTemp2: MutableList<SoilTemp2?>?,
-        temperature: MutableList<Temperature?>?
+        temperature: MutableList<Temperature?>?,
+        ph: MutableList<Ph?>?,
+        n: MutableList<N?>?,
+        p: MutableList<P?>?,
+        k: MutableList<K?>?
     ) : super() {
         this.co2 = co2
         this.humidity = humidity
@@ -57,6 +65,10 @@ class Measurement {
         this.soilTemp1 = soilTemp1
         this.soilTemp2 = soilTemp2
         this.temperature = temperature
+        this.ph = ph
+        this.n = n
+        this.p = p
+        this.k = k
     }
 
     override fun toString(): String {
@@ -67,6 +79,10 @@ class Measurement {
                 ", soilTemp1=" + soilTemp1 +
                 ", soilTemp2=" + soilTemp2 +
                 ", temperature=" + temperature +
+                ", ph=" + ph +
+                ", n=" + n +
+                ", p=" + p +
+                ", k=" + k +
                 '}'
     }
 }

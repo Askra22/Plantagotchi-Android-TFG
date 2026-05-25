@@ -196,11 +196,6 @@ class TamamochiPollingService : LifecycleService() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // DESACTIVAMOS ESTO para evitar el crash en Android 12+
-        // val broadcastIntent = Intent(this, ServiceRestarter::class.java).apply {
-        //     action = "restartservice"
-        // }
-        // sendBroadcast(broadcastIntent)
     }
 
     private fun handleLifeDrain(characterStatusList: MutableList<CharacterStatus>) {
@@ -230,16 +225,23 @@ class TamamochiPollingService : LifecycleService() {
             if (characterStatusList.isEmpty() && currentLifeDouble < 100) {
                 currentLifeDouble += 0.25
             }
-
             if (currentLifeDouble <= 0) {
                 currentLifeDouble = 0.0
-                currentChar.alive = false
             } else if (currentLifeDouble > 100) {
                 currentLifeDouble = 100.0
             }
 
             val newLifeInt = currentLifeDouble.toInt()
-            if (newLifeInt != currentChar.life || currentChar.alive == false) {
+
+            if (newLifeInt <= 0 && currentChar.alive == true) {
+                currentChar.life = 0
+                currentChar.alive = false
+                CharacterRepository.getInstance().saveCharacter(currentChar, currentUser.uid)
+                Handler(Looper.getMainLooper()).post {
+                    tamamochiViewModel?.setCharacter(currentChar)
+                }
+            }
+            else if (newLifeInt != currentChar.life && currentChar.alive == true) {
                 currentChar.life = newLifeInt
                 CharacterRepository.getInstance().saveCharacter(currentChar, currentUser.uid)
                 Handler(Looper.getMainLooper()).post {

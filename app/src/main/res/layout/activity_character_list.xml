@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground"
+    android:background="@android:color/transparent"
     android:paddingBottom="80dp">
 
     <TextView
@@ -14,9 +14,9 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="30dp"
-        android:textColor="@color/organic_sage_dark"
-        android:fontFamily="@font/bakso_sapi"
-        android:textSize="28sp"
+        android:textColor="@color/cyber_text_primary"
+        android:fontFamily="sans-serif-black"
+        android:textSize="24sp"
         android:text="@string/txtCharacterList"/>
 
     <RadioGroup
@@ -27,9 +27,7 @@
         app:layout_constraintTop_toBottomOf="@id/tvCharacterList"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="20dp"
-        android:background="@drawable/background_round"
-        android:backgroundTint="@color/white"
-        android:elevation="2dp"
+        android:background="@drawable/bg_glass_card"
         android:padding="4dp">
 
         <RadioButton
@@ -43,9 +41,8 @@
             android:gravity="center"
             android:textColor="@color/selector_radio_text"
             android:background="@drawable/selector_radio_tab"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif-bold"
             android:textSize="14sp"
-            android:textStyle="bold"
             android:padding="12dp"/>
 
         <RadioButton
@@ -58,9 +55,8 @@
             android:gravity="center"
             android:textColor="@color/selector_radio_text"
             android:background="@drawable/selector_radio_tab"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif-bold"
             android:textSize="14sp"
-            android:textStyle="bold"
             android:padding="12dp"/>
     </RadioGroup>
 

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground"
+    android:background="@android:color/transparent"
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -17,154 +17,149 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:fontFamily="@font/bakso_sapi"
+            android:fontFamily="sans-serif-black"
             android:text="@string/txtSettingsTitle"
-            android:textColor="@color/organic_sage_dark"
-            android:textSize="28sp"
+            android:textColor="@color/cyber_text_primary"
+            android:textSize="24sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:id="@+id/cardProfile"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="30dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
             app:layout_constraintTop_toBottomOf="@id/tvSettingsTitle">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/txtLinkedAccount"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="16sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtLinkedAccount"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="18sp" />
+            <TextView
+                android:id="@+id/tvUserEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/txtLoading"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="14sp" />
+        </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvUserEmail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:fontFamily="sans-serif"
-                    android:text="@string/txtLoading"
-                    android:textColor="@color/organic_asphalt_text_main"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardSettings"
+        <LinearLayout
+            android:id="@+id/cardNotifications"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="2dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
             app:layout_constraintTop_toBottomOf="@id/cardProfile">
 
-            <LinearLayout
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/txtNotifications"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchNotifications"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:thumbTint="@color/white"
+                app:trackTint="@color/cyber_neon_green" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="5dp"
+            app:layout_constraintTop_toBottomOf="@id/cardNotifications">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/txtAppLanguage"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spinnerLanguage"
+                android:layout_width="wrap_content"
+                android:layout_height="45dp"
+                android:backgroundTint="@color/cyber_text_secondary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardSimulation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
+            app:layout_constraintTop_toBottomOf="@id/cardLanguage">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/txtTimeSpeedDev"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderTimeMultiplier"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_marginTop="5dp"
+                android:stepSize="1.0"
+                android:valueFrom="1.0"
+                android:valueTo="100.0"
+                app:labelBehavior="floating"
+                app:thumbColor="@color/white"
+                app:trackColorActive="@color/cyber_neon_green"
+                app:trackColorInactive="@color/cyber_glass_solid" />
+        </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtAppLanguage"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="16sp" />
-
-                <Spinner
-                    android:id="@+id/spinnerLanguage"
-                    android:layout_width="match_parent"
-                    android:layout_height="45dp"
-                    android:layout_marginTop="5dp"
-                    android:backgroundTint="@color/organic_sage_dark" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="15dp"
-                    android:background="#E2E8F0" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/bakso_sapi"
-                        android:text="@string/txtNotifications"
-                        android:textColor="@color/organic_sage_dark"
-                        android:textSize="16sp" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchNotifications"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:thumbTint="@color/colorPrimary"
-                        app:trackTint="@color/organic_sage_light" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="15dp"
-                    android:background="#E2E8F0" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/bakso_sapi"
-                    android:text="@string/txtTimeSpeedDev"
-                    android:textColor="@color/organic_sage_dark"
-                    android:textSize="16sp" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/sliderTimeMultiplier"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:stepSize="1.0"
-                    android:valueFrom="1.0"
-                    android:valueTo="100.0"
-                    app:labelBehavior="visible"
-                    app:thumbColor="@color/colorPrimary"
-                    app:trackColorActive="@color/colorPrimary"
-                    app:trackColorInactive="@color/organic_sage_light" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="50dp"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="40dp"
-            android:backgroundTint="@color/organic_crimson_danger"
-            android:fontFamily="@font/bakso_sapi"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/bg_glass_outline_btn"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/txtLogout"
-            android:textColor="@color/white"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_text_secondary"
             android:textSize="16sp"
-            app:cornerRadius="15dp"
-            app:layout_constraintTop_toBottomOf="@id/cardSettings" />
+            app:layout_constraintTop_toBottomOf="@id/cardSimulation" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

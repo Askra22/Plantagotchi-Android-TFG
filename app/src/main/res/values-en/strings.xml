@@ -101,4 +101,42 @@
     <string name="txtLogout">Log Out</string>
 
     <string name="toastShelfOccupied">That shelf is already occupied by an ongoing crop!</string>
+    <string name="txtAppSubtitle">Hydroponic Control</string>
+
+    <string name="txtConfigNewCrop">Configure New Crop</string>
+    <string name="txtStep1Identity">1. Identity</string>
+    <string name="txtStep2Location">2. IoT Location</string>
+    <string name="txtStep3Params">3. Parameters</string>
+    <string name="txtShortTemp">Temp</string>
+    <string name="txtShortHum">Hum</string>
+    <string name="txtShortLight">Light</string>
+    <string name="txtShortCo2">CO2</string>
+    <string name="txtShortN">N (ppm)</string>
+    <string name="txtShortP">P (ppm)</string>
+    <string name="txtShortK">K (ppm)</string>
+
+    <string name="txtCropHealth">Crop Health</string>
+    <string name="txtTelemetryTemp">🌡️ Temperature</string>
+    <string name="txtTelemetryHum">💧 Humidity</string>
+    <string name="txtTelemetryLight">☀️ Light</string>
+    <string name="txtTelemetryCo2">☁️ CO2</string>
+    <string name="txtTelemetryPh">🧪 pH</string>
+    <string name="txtTelemetryNpk">🧬 NPK</string>
+
+    <string name="txtLocationPrefix">Location: %1$s</string>
+    <string name="txtLocationUnknown">Location: -</string>
+    <string name="format_alert">⚠️ %1$s</string>
+
+    <string name="format_temp">%1$s °C</string>
+    <string name="format_hum">%1$s%%</string>
+    <string name="format_light">%1$s Lux</string>
+    <string name="format_co2">%1$s ppm</string>
+    <string name="format_npk">%1$s-%2$s-%3$s</string>
+    <string name="txtShortPh">pH</string>
+
+    <string name="txtCropLostAlert">⚠️ Crop Lost</string>
+    <string name="txtCropLostReason">Critical conditions destroyed the crop.</string>
+    <string name="txtCropLostTitle">Crop Lost</string>
+    <string name="txtCropLostMessage">The crop has died due to extreme conditions. Start a new monitoring session from the menu.</string>
+    <string name="txtUnderstood">Understood</string>
 </resources>

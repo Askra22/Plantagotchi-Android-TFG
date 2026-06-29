@@ -1,0 +1,49 @@
+@startuml
+class CharacterListActivity {
++ void onCreateView(void,LayoutInflater,ViewGroup?,void,Bundle?)
++ void null()
++ void onViewCreated(View,Bundle?)
+}
+
+class GameMainActivity$Companion {
++ Long DEFAULT_SYNC_INTERVAL
+}
+
+class GameMainActivity {
++ Character? character
++ MutableList<CharacterStatus>? characterStatusList
++ void onCreateView(void,LayoutInflater,ViewGroup?,void,Bundle?)
++ void null()
++ void onViewCreated(View,Bundle?)
++ void initializeCharacter(View)
++ void showStatus(View)
++ void onDestroyView()
+}
+
+
+class CharacterCreationActivity$PresetData {
+}
+class CharacterCreationActivity$Companion {
+}
+class CharacterCreationActivity {
++ void onCreateView(void,LayoutInflater,ViewGroup?,void,Bundle?)
++ void null()
++ void onViewCreated(View,Bundle?)
+}
+
+class SettingsFragment {
++ void onCreateView(void,LayoutInflater,ViewGroup?,void,Bundle?)
++ void null()
++ void onViewCreated(View,Bundle?)
+}
+
+
+
+Fragment <|-- CharacterListActivity
+GameMainActivity +.. GameMainActivity$Companion
+Fragment <|-- GameMainActivity
+CharacterCreationActivity +.. CharacterCreationActivity$PresetData
+CharacterCreationActivity +.. CharacterCreationActivity$Companion
+Fragment <|-- CharacterCreationActivity
+Fragment <|-- SettingsFragment
+@enduml

@@ -1,0 +1,233 @@
+@startuml
+class Clouds {
++ Int? all
+}
+
+class SoilTemp2 {
+}
+class ActuatorCommand {
+}
+interface IWeatherRESTAPIService {
++ void getCurrentWeather(void)
+}
+
+class Co2 {
+}
+class P {
+}
+class Sys {
++ Int? type
++ Int? id
++ String? country
++ Int? sunrise
++ Int? sunset
+}
+
+class AuthorizationBearer {
+}
+class Main {
++ Double? temp
++ Double? feelsLike
++ Double? tempMin
++ Double? tempMax
++ Int? pressure
++ Int? humidity
+}
+
+class Credentials {
+}
+class TamamochiPollingService$LocalBinder {
++ TamamochiPollingService service
+}
+
+class TamamochiPollingService$Companion {
++ String TAG
++ Long DEFAULT_SYNC_INTERVAL
+}
+
+class TamamochiPollingService {
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+interface ISpikeRESTAPIService {
++ void postAuthorizationBearer(void)
++ void getLastTelemetry(void)
++ void sendActuatorCommand(void)
++ void getTelemetries(void)
+}
+
+class ExternalWeatherService$LocalBinder {
++ ExternalWeatherService service
+}
+
+class ExternalWeatherService$Companion {
++ String TAG
++ String API_BASE
++ String API_KEY
++ Long DEFAULT_SYNC_INTERVAL
+}
+
+class ExternalWeatherService {
++ void onLocationChanged(Location)
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+class TamamochiViewModel$Companion {
++ TamamochiViewModel getInstance()
+}
+
+class TamamochiViewModel {
++ MutableLiveData<Character?> character
++ MutableLiveData<MutableList<CharacterStatus>> characterStatusList
++ MutableLiveData<Measurement?> internalEnvironment
++ MutableLiveData<ExternalWeather?> externalEvironment
++ FirebaseUser? currentUser
++ void setCharacter(Character)
++ void setCharacterStatus(MutableList<CharacterStatus>)
++ void setInternalEnvironment(Measurement)
++ void setExternalEvironment(ExternalWeather?)
+}
+
+
+class CharacterRepository$Companion {
++ CharacterRepository getInstance()
+}
+
+class CharacterRepository {
++ Character saveCharacter(Character,String)
++ MutableLiveData<MutableList<Character?>?> findByUid(String)
++ void deleteCharacter(String,String)
+}
+
+enum CharacterType {
+}
+class Temperature {
+}
+class N {
+}
+class TamamochiNotificationManager$LocalBinder {
++ TamamochiNotificationManager service
+}
+
+class TamamochiNotificationManager$Companion {
++ String CHANNEL_ID
++ Int NOTIFICATION_ID
+}
+
+class TamamochiNotificationManager {
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+class Sensors {
+}
+class CharacterAge$Companion {
++ CharacterAge getCharacterAge(Date?)
+}
+
+enum CharacterAge {
+}
+class SoilTemp1 {
+}
+class Weather {
++ Int? id
++ String? main
++ String? description
++ String? icon
+}
+
+class Ph {
+}
+class Humidity {
+}
+class ServiceRestarter {
++ void onReceive(Context,Intent?)
+}
+
+class Wind {
++ Double? speed
++ Int? deg
+}
+
+class ExternalWeather {
++ Coord? coord
++ MutableList<Weather?>? weather
++ String? base
++ Main? main
++ Int? visibility
++ Wind? wind
++ Clouds? clouds
++ Int? dt
++ Sys? sys
++ Int? timezone
++ Int? id
++ String? name
++ Int? cod
+}
+
+class Coord {
++ Double? lon
++ Double? lat
+}
+
+class Measurement {
+}
+class Character {
+}
+class null {
++ Long TIME_MULTIPLIER
++ void setTimeMultiplier(Long)
+}
+
+
+class Light {
+}
+class PrefsManager$Companion {
+}
+class PrefsManager {
++ Long timeMultiplier
++ Boolean notificationsEnabled
++ String appLanguage
++ void clear()
+}
+
+
+enum CharacterStatus {
+}
+class null {
++ MutableList<CharacterStatus> getCharacterStatusList(Measurement,Character?)
+}
+
+class K {
+}
+
+
+TamamochiPollingService +.. TamamochiPollingService$LocalBinder
+Binder <|-- TamamochiPollingService$LocalBinder
+TamamochiPollingService +.. TamamochiPollingService$Companion
+LifecycleService <|-- TamamochiPollingService
+ExternalWeatherService +.. ExternalWeatherService$LocalBinder
+Binder <|-- ExternalWeatherService$LocalBinder
+ExternalWeatherService +.. ExternalWeatherService$Companion
+LifecycleService <|-- ExternalWeatherService
+LocationListener <|.. ExternalWeatherService
+TamamochiViewModel +.. TamamochiViewModel$Companion
+ViewModel <|-- TamamochiViewModel
+Serializable <|.. TamamochiViewModel
+CharacterRepository +.. CharacterRepository$Companion
+TamamochiNotificationManager +.. TamamochiNotificationManager$LocalBinder
+Binder <|-- TamamochiNotificationManager$LocalBinder
+TamamochiNotificationManager +.. TamamochiNotificationManager$Companion
+LifecycleService <|-- TamamochiNotificationManager
+CharacterAge +.. CharacterAge$Companion
+BroadcastReceiver <|-- ServiceRestarter
+PrefsManager +.. PrefsManager$Companion
+@enduml

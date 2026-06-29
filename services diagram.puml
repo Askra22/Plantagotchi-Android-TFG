@@ -1,0 +1,95 @@
+@startuml
+interface ISpikeRESTAPIService {
++ void postAuthorizationBearer(void)
++ void getLastTelemetry(void)
++ void sendActuatorCommand(void)
++ void getTelemetries(void)
+}
+
+interface IWeatherRESTAPIService {
++ void getCurrentWeather(void)
+}
+
+class ExternalWeatherService$LocalBinder {
++ ExternalWeatherService service
+}
+
+class ExternalWeatherService$Companion {
++ String TAG
++ String API_BASE
++ String API_KEY
++ Long DEFAULT_SYNC_INTERVAL
+}
+
+class ExternalWeatherService {
++ void onLocationChanged(Location)
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+class ServiceRestarter {
++ void onReceive(Context,Intent?)
+}
+
+class PrefsManager$Companion {
+}
+class PrefsManager {
++ Long timeMultiplier
++ Boolean notificationsEnabled
++ String appLanguage
++ void clear()
+}
+
+
+class TamamochiPollingService$LocalBinder {
++ TamamochiPollingService service
+}
+
+class TamamochiPollingService$Companion {
++ String TAG
++ Long DEFAULT_SYNC_INTERVAL
+}
+
+class TamamochiPollingService {
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+class TamamochiNotificationManager$LocalBinder {
++ TamamochiNotificationManager service
+}
+
+class TamamochiNotificationManager$Companion {
++ String CHANNEL_ID
++ Int NOTIFICATION_ID
+}
+
+class TamamochiNotificationManager {
++ IBinder? onBind(Intent)
++ void onCreate()
++ Int onStartCommand(Intent?,Int,Int)
++ void onDestroy()
+}
+
+
+
+ExternalWeatherService +.. ExternalWeatherService$LocalBinder
+Binder <|-- ExternalWeatherService$LocalBinder
+ExternalWeatherService +.. ExternalWeatherService$Companion
+LifecycleService <|-- ExternalWeatherService
+LocationListener <|.. ExternalWeatherService
+BroadcastReceiver <|-- ServiceRestarter
+PrefsManager +.. PrefsManager$Companion
+TamamochiPollingService +.. TamamochiPollingService$LocalBinder
+Binder <|-- TamamochiPollingService$LocalBinder
+TamamochiPollingService +.. TamamochiPollingService$Companion
+LifecycleService <|-- TamamochiPollingService
+TamamochiNotificationManager +.. TamamochiNotificationManager$LocalBinder
+Binder <|-- TamamochiNotificationManager$LocalBinder
+TamamochiNotificationManager +.. TamamochiNotificationManager$Companion
+LifecycleService <|-- TamamochiNotificationManager
+@enduml

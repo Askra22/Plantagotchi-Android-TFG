@@ -1,0 +1,101 @@
+@startuml
+class Clouds {
++ Int? all
+}
+
+class Sys {
++ Int? type
++ Int? id
++ String? country
++ Int? sunrise
++ Int? sunset
+}
+
+class Main {
++ Double? temp
++ Double? feelsLike
++ Double? tempMin
++ Double? tempMax
++ Int? pressure
++ Int? humidity
+}
+
+class TamamochiViewModel$Companion {
++ TamamochiViewModel getInstance()
+}
+
+class TamamochiViewModel {
++ MutableLiveData<Character?> character
++ MutableLiveData<MutableList<CharacterStatus>> characterStatusList
++ MutableLiveData<Measurement?> internalEnvironment
++ MutableLiveData<ExternalWeather?> externalEvironment
++ FirebaseUser? currentUser
++ void setCharacter(Character)
++ void setCharacterStatus(MutableList<CharacterStatus>)
++ void setInternalEnvironment(Measurement)
++ void setExternalEvironment(ExternalWeather?)
+}
+
+
+enum CharacterType {
+}
+class CharacterAge$Companion {
++ CharacterAge getCharacterAge(Date?)
+}
+
+enum CharacterAge {
+}
+class Weather {
++ Int? id
++ String? main
++ String? description
++ String? icon
+}
+
+class Wind {
++ Double? speed
++ Int? deg
+}
+
+class ExternalWeather {
++ Coord? coord
++ MutableList<Weather?>? weather
++ String? base
++ Main? main
++ Int? visibility
++ Wind? wind
++ Clouds? clouds
++ Int? dt
++ Sys? sys
++ Int? timezone
++ Int? id
++ String? name
++ Int? cod
+}
+
+class Coord {
++ Double? lon
++ Double? lat
+}
+
+class Character {
+}
+class null {
++ Long TIME_MULTIPLIER
++ void setTimeMultiplier(Long)
+}
+
+
+enum CharacterStatus {
+}
+class null {
++ MutableList<CharacterStatus> getCharacterStatusList(Measurement,Character?)
+}
+
+
+
+TamamochiViewModel +.. TamamochiViewModel$Companion
+ViewModel <|-- TamamochiViewModel
+Serializable <|.. TamamochiViewModel
+CharacterAge +.. CharacterAge$Companion
+@enduml

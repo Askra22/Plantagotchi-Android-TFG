@@ -1,0 +1,47 @@
+@startuml
+class TamamochiViewModel$Companion {
++ TamamochiViewModel getInstance()
+}
+
+class TamamochiViewModel {
++ MutableLiveData<Character?> character
++ MutableLiveData<MutableList<CharacterStatus>> characterStatusList
++ MutableLiveData<Measurement?> internalEnvironment
++ MutableLiveData<ExternalWeather?> externalEvironment
++ FirebaseUser? currentUser
++ void setCharacter(Character)
++ void setCharacterStatus(MutableList<CharacterStatus>)
++ void setInternalEnvironment(Measurement)
++ void setExternalEvironment(ExternalWeather?)
+}
+
+
+enum CharacterType {
+}
+class CharacterAge$Companion {
++ CharacterAge getCharacterAge(Date?)
+}
+
+enum CharacterAge {
+}
+class Character {
+}
+class null {
++ Long TIME_MULTIPLIER
++ void setTimeMultiplier(Long)
+}
+
+
+enum CharacterStatus {
+}
+class null {
++ MutableList<CharacterStatus> getCharacterStatusList(Measurement,Character?)
+}
+
+
+
+TamamochiViewModel +.. TamamochiViewModel$Companion
+ViewModel <|-- TamamochiViewModel
+Serializable <|.. TamamochiViewModel
+CharacterAge +.. CharacterAge$Companion
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+class MainActivity$Companion {
++ String TAG
+}
+
+class MainActivity {
++ ActivityResultLauncher<Intent?>? signInLauncher
++ Character? playerCharacter
++ void onCreate(Bundle?)
++ void onStart()
++ void startServices()
++ void onDestroy()
+}
+
+
+
+
+MainActivity +.. MainActivity$Companion
+AppCompatActivity <|-- MainActivity
+@enduml

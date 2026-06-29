@@ -1,0 +1,131 @@
+@startuml
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Clouds {
++ Int? all
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.SoilTemp2 {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.ActuatorCommand {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Co2 {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.P {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Sys {
++ Int? type
++ Int? id
++ String? country
++ Int? sunrise
++ Int? sunset
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.AuthorizationBearer {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Main {
++ Double? temp
++ Double? feelsLike
++ Double? tempMin
++ Double? tempMax
++ Int? pressure
++ Int? humidity
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Credentials {
+}
+class es.upm.miw.tamamochi.domain.model.TamamochiViewModel$Companion {
++ TamamochiViewModel getInstance()
+}
+
+class es.upm.miw.tamamochi.domain.model.TamamochiViewModel {
++ MutableLiveData<Character?> character
++ MutableLiveData<MutableList<CharacterStatus>> characterStatusList
++ MutableLiveData<Measurement?> internalEnvironment
++ MutableLiveData<ExternalWeather?> externalEvironment
++ FirebaseUser? currentUser
++ void setCharacter(Character)
++ void setCharacterStatus(MutableList<CharacterStatus>)
++ void setInternalEnvironment(Measurement)
++ void setExternalEvironment(ExternalWeather?)
+}
+
+
+enum es.upm.miw.tamamochi.domain.model.CharacterType {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Temperature {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.N {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Sensors {
+}
+class es.upm.miw.tamamochi.domain.model.CharacterAge$Companion {
++ CharacterAge getCharacterAge(Date?)
+}
+
+enum es.upm.miw.tamamochi.domain.model.CharacterAge {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.SoilTemp1 {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Weather {
++ Int? id
++ String? main
++ String? description
++ String? icon
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Ph {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Humidity {
+}
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Wind {
++ Double? speed
++ Int? deg
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.weather.ExternalWeather {
++ Coord? coord
++ MutableList<Weather?>? weather
++ String? base
++ Main? main
++ Int? visibility
++ Wind? wind
++ Clouds? clouds
++ Int? dt
++ Sys? sys
++ Int? timezone
++ Int? id
++ String? name
++ Int? cod
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.weather.Coord {
++ Double? lon
++ Double? lat
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Measurement {
+}
+class es.upm.miw.tamamochi.domain.model.Character {
+}
+class es.upm.miw.tamamochi.domain.model.null {
++ Long TIME_MULTIPLIER
++ void setTimeMultiplier(Long)
+}
+
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.Light {
+}
+enum es.upm.miw.tamamochi.domain.model.CharacterStatus {
+}
+class es.upm.miw.tamamochi.domain.model.null {
++ MutableList<CharacterStatus> getCharacterStatusList(Measurement,Character?)
+}
+
+class es.upm.miw.tamamochi.domain.model.pojos.measurements.K {
+}
+
+
+es.upm.miw.tamamochi.domain.model.TamamochiViewModel +.. es.upm.miw.tamamochi.domain.model.TamamochiViewModel$Companion
+androidx.lifecycle.ViewModel <|-- es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+java.io.Serializable <|.. es.upm.miw.tamamochi.domain.model.TamamochiViewModel
+es.upm.miw.tamamochi.domain.model.CharacterAge +.. es.upm.miw.tamamochi.domain.model.CharacterAge$Companion
+@enduml
